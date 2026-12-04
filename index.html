@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Target Club</title>
+<meta name="theme-color" content="#111a2e">
+<meta name="description" content="Dashboard target club: analisa achievement dan proposal target bulan depan">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Target Club">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="libs/xlsx.full.min.js"></script>
+<script src="libs/chart.umd.min.js"></script>
+<script src="libs/jspdf.umd.min.js"></script>
+<script src="libs/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --bg:#f3f5fb; --card:#fff; --ink:#101828; --ink2:#344054; --muted:#667085; --line:#e4e7ec; --line2:#f0f2f6;
+  --side:#111a2e; --side2:#1b2540; --accent:#1f4fbf; --accent2:#173e99; --accentSoft:#edf2fb;
+  --red:#d92d20; --redBg:#fef3f2; --redLine:#fecdca; --red2:#f97066;
+  --green:#079455; --greenBg:#ecfdf3; --greenLine:#abefc6;
+  --amber:#b54708; --amberBg:#fffaeb; --amberLine:#fedf89;
+  --violet:#6941c6; --violetBg:#f4f3ff;
+  --r:8px; --sh:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.5 "Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.app{display:flex;min-height:100vh}
+/* ---------- sidebar ---------- */
+.side{width:248px;flex:none;background:var(--side);color:#c9d2ec;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{width:32px;height:32px;border-radius:6px;background:#fff;display:grid;place-items:center;color:#111a2e;font-size:12px;font-weight:800}
+.brand b{color:#fff;font-size:15px;display:block;line-height:1.2}
+.brand small{font-size:11.5px;color:#8f9bc4}
+.nav{margin-top:14px;display:flex;flex-direction:column;gap:3px}
+.nav .sec{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6c7aa8;padding:12px 10px 4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-weight:550;color:#c9d2ec}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 #fff}
+.nav .ic{width:20px;display:grid;place-items:center;opacity:.85}
+.nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:999px}
+.nav .cnt.r{background:rgba(249,112,102,.25);color:#ffb4ab}
+.nav button.propnav{color:#8fe0bb}
+
+.nav button.propnav.on{color:#fff;box-shadow:inset 3px 0 0 #3ccb8b}
+.sidefoot{margin-top:auto;font-size:11.5px;color:#7d89b4;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.sidefoot b{color:#dfe5ff}
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;padding:22px 28px 40px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.ph p{margin:3px 0 0;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);padding:5px 11px;border-radius:6px;font-size:12.5px;color:var(--ink2);font-weight:550}
+.chip.g{background:var(--greenBg);border-color:var(--greenLine);color:var(--green)}
+.card{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;border:1px solid var(--line)}
+.card h3{margin:0 0 4px;font-size:15px}
+.card .cap{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.g2>.card,.g3>.card{margin:0}
+@media(max-width:1150px){.g2,.g3{grid-template-columns:1fr}}
+.btn{border:1px solid #d0d5dd;background:#fff;padding:7px 13px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:550;color:var(--ink2)}
+.btn:hover{background:#f9fafb;border-color:#d0d5dd}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent2)}
+.btn.grn{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+/* KPI cards */
+.kcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:1250px){.kcards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.kcards{grid-template-columns:1fr}}
+.kc{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:15px 17px;position:relative;overflow:hidden;cursor:pointer}
+.kc:hover{border-color:#b9c3d3}
+.kc .top{display:flex;justify-content:space-between;align-items:flex-start}
+.kc .nm{font-weight:650;color:var(--ink2);font-size:13px}
+.kc .nm small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.kc .big{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:6px 0 0;line-height:1.1}
+.kc .big.bad{color:var(--red)} .kc .big.good{color:var(--green)}
+.kc .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.kc .bar{height:7px;background:#eef0f4;border-radius:99px;margin:10px 0 8px;overflow:hidden}
+.kc .bar i{display:block;height:100%;border-radius:99px}
+.kc .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);align-items:center}
+.kc .sparkw{position:absolute;right:14px;top:44px;opacity:.95}
+.delta{font-weight:650;font-size:12px}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.flat{color:var(--muted)}
+.pillr{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:650}
+.pillr.r{background:var(--redBg);color:var(--red)} .pillr.g{background:var(--greenBg);color:var(--green)} .pillr.a{background:var(--amberBg);color:var(--amber)} .pillr.n{background:#f2f4f7;color:var(--muted)} .pillr.v{background:var(--violetBg);color:var(--violet)}
+/* insight */
+.ins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.ins li{display:flex;gap:10px;padding:8px 12px;border-left:3px solid #c7d0de;background:#fafbfc;font-size:13px;color:var(--ink2)}
+.ins li .e{display:none}
+.ins li.bad{border-left-color:var(--red)}
+.ins li.good{border-left-color:var(--green)}
+.chartbox{position:relative;height:290px}
+.chartbox.s{height:240px}
+/* toolbar */
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tb input[type=search],.tb select{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.tb input[type=search]{min-width:230px}
+.seg{display:inline-flex;background:#eef0f4;border-radius:6px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+/* data table */
+.tw{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:6px;background:#fff}
+table.dt{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px}
+.dt th,.dt td{padding:7px 9px;border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);white-space:nowrap}
+.dt thead th{position:sticky;top:0;background:#f9fafb;z-index:3;font-size:11.5px;color:var(--ink2);text-align:center;font-weight:650}
+.dt thead tr:nth-child(2) th{top:31px}
+.dt th.grp{background:#eef2f8;color:var(--ink2)}
+.dt th.grp.st{background:#f4f5f7;color:var(--ink2)}
+.dt th.grp.pr{background:#e3f8ed;color:var(--green)}
+.dt th.so{cursor:pointer} .dt th.so:hover{background:#eef0f5}
+.dt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dt td.c{text-align:center}
+.dt .sk{position:sticky;background:#fff;z-index:2}
+.dt thead .sk{z-index:4;background:#f9fafb}
+.dt .c0{left:0;min-width:40px}
+.dt .c1{left:40px;min-width:210px;max-width:250px;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 0 0 var(--line)}
+.dt tbody tr:hover td{background:#fafbff}
+.dt td.miss{background:var(--redBg)!important;color:var(--red);font-weight:700}
+.dt td.hit{background:var(--greenBg)!important;color:var(--green);font-weight:700}
+.dt td.na{color:#98a2b3}
+.dt tr.rm td.c1{box-shadow:inset 3px 0 0 var(--red),2px 0 0 var(--line)}
+.dt tfoot td{background:#f9fafb;font-weight:650;position:sticky;bottom:0;z-index:2}
+.club{cursor:pointer;font-weight:650;color:var(--ink)}
+.club:hover{color:var(--accent2);text-decoration:underline}
+.amn{font-size:11px;color:var(--muted);font-weight:450}
+.pin input{width:100px;padding:5px 7px;border:1px solid var(--greenLine);border-radius:7px;text-align:right;background:#f3fdf7;font-weight:700;color:var(--green)}
+.pin input.ovr{border-color:#f0b74c;background:#fff8e6;color:#93370d}
+.pin input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.arrow{font-size:12px;font-weight:700}
+/* heatmap */
+.hm td.h{text-align:center;font-weight:650;font-size:12px;min-width:66px}
+/* AM cards */
+.amg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.amc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer}
+.amc:hover{border-color:#b9c3d3}
+.amc .h{display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.amc b{display:block;font-size:13.5px}
+.amc .s{font-size:11.5px;color:var(--muted)}
+.amc .m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.amc .m div{background:#f8f9fc;border-radius:8px;padding:6px 7px;text-align:center}
+.amc .m span{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.amc .m strong{font-size:13.5px}
+/* proposal page */
+.phero{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:var(--r);padding:18px 22px;margin-bottom:16px}
+
+.phero h1{margin:0;font-size:20px}
+.phero p{margin:4px 0 0;color:var(--muted);max-width:820px}
+.phero .row{margin-top:14px;position:relative;z-index:1}
+
+
+.phero .btn.w{background:var(--green);color:#fff;border-color:var(--green)}
+.pcards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:1400px){.pcards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.pcards{grid-template-columns:1fr 1fr}}
+.pc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.pc.on{border-color:var(--green);box-shadow:inset 0 -3px 0 var(--green)}
+.pc:hover{border-color:#b9c3d3}
+.pc .nm{font-size:12px;font-weight:650;color:var(--muted)}
+.pc .v{font-size:21px;font-weight:750;color:var(--green);margin:4px 0 0}
+.pc .o{font-size:12px;color:var(--muted)}
+.setg{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:1300px){.setg{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.setg{grid-template-columns:1fr 1fr}}
+.fld label{display:block;font-size:12px;font-weight:650;color:var(--ink2);margin-bottom:4px}
+.fld select,.fld input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.fld .h{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.formula{margin-top:14px;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:9px 13px;font-size:12.5px;color:var(--ink2)}
+.formula code{background:#fff;padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.mix{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:8px 0}
+.mix i{display:block;height:100%}
+/* data page */
+.drop{border:1.5px dashed #b6c2d6;border-radius:8px;padding:26px;text-align:center;background:#fafbfd;cursor:pointer;transition:.15s}
+.drop.over{background:#e6ebff;border-color:var(--accent)}
+.drop .ic{font-size:30px}
+.drop b{display:block;font-size:15px;color:var(--accent2);margin-top:4px}
+.drop small{color:var(--muted)}
+.files{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.files th{text-align:left;color:var(--muted);font-weight:650;font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+.files td{padding:8px;border-bottom:1px solid var(--line2)}
+.files input,.files select{padding:5px 8px;border:1px solid var(--line);border-radius:7px}
+.files input[type=number]{width:60px}
+.fname{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-weight:550}
+.alert{padding:11px 13px;border-radius:10px;margin-top:10px;font-size:13px;display:flex;gap:8px}
+.alert.warn{background:var(--amberBg);color:#7a2e0e;border:1px solid var(--amberLine)}
+.alert.err{background:var(--redBg);color:#912018;border:1px solid var(--redLine)}
+.alert.info{background:var(--accentSoft);color:#111a2e;border:1px solid #d3dbff}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty .ic{font-size:40px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(13,23,51,.5);display:none;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:28px 12px;}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:10px;max-width:1180px;width:100%;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.mh h2{margin:0;font-size:20px}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.mg{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.mg{grid-template-columns:1fr}}
+.mk{border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.mk h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.mk .cb{height:150px;position:relative}
+.mk table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.mk td,.mk th{padding:3px 4px;border-bottom:1px solid var(--line2);text-align:right}
+.mk td:first-child,.mk th:first-child{text-align:left}
+.mk th{color:var(--muted);font-weight:600}
+.mk td.miss{color:var(--red);font-weight:700;background:var(--redBg)}
+.mk td.hit{color:var(--green);font-weight:700}
+.s4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.s4 div{background:#f8f9fc;border-radius:7px;padding:5px;text-align:center}
+.s4 span{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.s4 b{font-size:12.5px}
+.s4 .p{background:var(--greenBg)} .s4 .p b{color:var(--green)}
+.guide h3{margin:18px 0 6px} .guide p,.guide li{color:var(--ink2)}
+.guide code{background:#f2f4f7;padding:1px 6px;border-radius:5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
+.stp{background:#f8f9fc;border:1px solid var(--line2);border-radius:12px;padding:14px}
+.stp .n{width:24px;height:24px;border-radius:4px;background:var(--side);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-bottom:6px}
+.topm{display:none}
+.installbtn{margin:10px 8px 0;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:6px;padding:8px 10px;font-weight:600;cursor:pointer;text-align:left}
+.installbtn:hover{background:rgba(255,255,255,.08)}
+.installbtn:active{transform:scale(.97)}
+@media (display-mode: standalone){ .installbtn{display:none!important} }
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .side{width:100%;height:auto;position:sticky;top:0;z-index:40;padding:10px 12px}
+  .brand{border:none;padding-bottom:6px}
+  .nav{flex-direction:row;overflow-x:auto;margin-top:4px}
+  .nav .sec,.sidefoot{display:none}
+  .nav button{white-space:nowrap}
+  .main{padding:16px}
+}
+@media print{
+  .side,.tb,.btn,.setcard{display:none!important}
+  .main{padding:0} .tw{max-height:none;overflow:visible;border:none}
+  .card,.kc,.pc{box-shadow:none}
+  .phero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* ---- feedback & edit ---- */
+:root{--t-press:80ms;--t-fast:150ms;--t-base:200ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
+.btn,.seg button,.nav button,.pc,.kc,.amc{transition:transform var(--t-press) var(--ease-out),background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.btn:active,.seg button:active,.pc:active{transform:scale(.97)}
+.btn[aria-busy="true"]{cursor:progress;opacity:1}
+.btn.done{border-color:var(--greenLine);color:var(--green);background:var(--greenBg)}
+.btn.pri.done,.btn.w.done{background:var(--green);border-color:var(--green);color:#fff}
+.spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:90;max-width:380px}
+.toast{background:#111a2e;color:#fff;padding:10px 12px 10px 14px;border-radius:6px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18);animation:tin var(--t-base) var(--ease-out)}
+.toast.err{background:#912018}
+.toast button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:4px;padding:3px 9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.toast .x{border:none;opacity:.7;padding:2px 4px}
+.toast span{flex:1}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pin input.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#bdf0d4}100%{}}
+tr.flashrow td{animation:flashrow 1.1s ease-out}
+@keyframes flashrow{0%{background:#e3f8ed}100%{}}
+.ebtn{border:1px solid #d0d5dd;background:#fff;border-radius:5px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.ebtn:hover{border-color:var(--accent);color:var(--accent)}
+.ebtn:active{transform:scale(.96)}
+.note{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:600;color:#93370d;background:#fff8e6;border:1px solid #f5d58f;border-radius:4px;padding:0 5px}
+.mbox.ed{max-width:900px}
+.et{width:100%;border-collapse:collapse;font-size:13px}
+.et th{font-size:11.5px;color:var(--muted);font-weight:650;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.et th:first-child,.et td:first-child{text-align:left}
+.et td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.et input{width:120px;padding:6px 8px;border:1px solid #c7d0de;border-radius:5px;text-align:right;font-weight:700}
+.et input.ovr{border-color:#f0b74c;background:#fff8e6;color:#93370d}
+.et .q{display:inline-flex;gap:4px}
+.et .q button{border:1px solid var(--line);background:#fff;border-radius:4px;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)}
+.et .q button:hover{color:var(--accent);border-color:var(--accent)}
+.edfoot{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5px;padding:8px;font:inherit;resize:vertical}
+.bk{display:grid;gap:12px}
+.bk label.opt{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.bk label.opt:has(input:checked){border-color:var(--accent);background:var(--accentSoft)}
+.bk input[type=number]{width:80px;padding:5px 7px;border:1px solid #c7d0de;border-radius:5px}
+.bk select{padding:7px 9px;border:1px solid #c7d0de;border-radius:5px}
+@media (prefers-reduced-motion: reduce){
+  .btn,.seg button,.nav button,.pc,.kc,.amc{transition:none}
+  .btn:active,.seg button:active,.pc:active,.ebtn:active{transform:none}
+  .toast{animation:none}
+  .spin{animation:pulse 1.6s ease-in-out infinite;border-right-color:currentColor}
+  @keyframes pulse{50%{opacity:.35}}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">TC</div><div><b>Target Club</b><small>Laporan Area Manager</small></div></div>
+    <nav class="nav" id="nav">
+      <div class="sec">Analisa</div>
+      <button data-p="home"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Beranda</button>
+      <button data-p="kpi"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Performa KPI</button>
+      <button data-p="club"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>Peta Club<span class="cnt r" id="cntMiss"></span></button>
+      <button data-p="am"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg></span>Area Manager</button>
+      <div class="sec">Target</div>
+      <button data-p="prop" class="propnav"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span><span id="navProp">Proposal Target</span></button>
+      <div class="sec">Lainnya</div>
+      <button data-p="data"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg></span>Data &amp; Upload<span class="cnt" id="cntFiles"></span></button>
+      <button data-p="help"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.3"/></svg></span>Panduan</button>
+    </nav>
+    <button class="installbtn hidden" id="btnInstall">Install aplikasi</button>
+    <div class="sidefoot" id="sideFoot">Belum ada data</div>
+  </aside>
+
+  <main class="main">
+    <section id="p-home"></section>
+    <section id="p-kpi" class="hidden"></section>
+    <section id="p-club" class="hidden"></section>
+    <section id="p-am" class="hidden"></section>
+    <section id="p-prop" class="hidden"></section>
+    <section id="p-data" class="hidden">
+      <div class="ph"><div><h1>Data &amp; Upload</h1><p>Upload laporan “Data Area Manager” akhir bulan. 1 file = 1 bulan, maksimal 6 bulan terakhir yang dipakai.</p></div></div>
+      <div class="card">
+        <div class="drop" id="drop"><b>Klik atau tarik file Excel / CSV ke sini</b><small>Bisa beberapa file sekaligus · bulan dibaca otomatis dari nama file, mis. “… 30 November 2026.xlsx”</small>
+          <input type="file" id="fi" multiple accept=".xlsx,.xls,.csv" class="hidden"></div>
+        <div class="row" style="margin-top:12px">
+          
+          <button class="btn ghost" id="btnClear">Hapus semua data</button>
+        </div>
+        <div id="fileList"></div>
+        <div id="alerts"></div>
+      </div>
+    </section>
+    <section id="p-help" class="hidden guide"></section>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="modal" id="edlg"><div class="mbox ed" id="edbox" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const APP_VERSION='1.0.0';
+
+/* ============ util ============ */
+const MONTHS_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MONTHS_S=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const MW={januari:1,january:1,jan:1,februari:2,february:2,pebruari:2,feb:2,maret:3,march:3,mar:3,april:4,apr:4,mei:5,may:5,juni:6,june:6,jun:6,juli:7,july:7,jul:7,agustus:8,august:8,agt:8,agu:8,aug:8,september:9,sept:9,sep:9,oktober:10,october:10,okt:10,oct:10,november:11,nopember:11,nov:11,desember:12,december:12,des:12,dec:12};
+const KPI={
+  poin:{label:'Poin Keseluruhan',short:'Poin',type:'count',round:100,ic:'',desc:'Total poin penjualan club'},
+  njm:{label:'Total NJM',short:'NJM',type:'count',round:1,ic:'',desc:'Jumlah member baru (New Join Member)'},
+  ren:{label:'Renewal Rate',short:'Renewal',type:'rate',numL:'Renewal',denL:'Expiring',ic:'',desc:'Member yang perpanjang ÷ member yang habis'},
+  clo:{label:'Closing Rate',short:'Closing',type:'rate',numL:'NJM',denL:'Leads',ic:'',desc:'NJM ÷ Leads'},
+  pt:{label:'NJM Beli PT Rate',short:'PT Rate',type:'rate',numL:'NJM beli PT',denL:'Total NJM',ic:'',desc:'NJM yang beli Personal Trainer ÷ Total NJM'},
+  corp:{label:'Poin Corporate',short:'Corporate',type:'count',round:50,ic:'',desc:'Poin dari penjualan corporate'},
+};
+const KK=Object.keys(KPI);
+const nf0=new Intl.NumberFormat('id-ID',{maximumFractionDigits:0});
+const nf1=new Intl.NumberFormat('id-ID',{maximumFractionDigits:1});
+const fN=v=>v==null||isNaN(v)?'–':(Math.abs(v)>=100||Number.isInteger(v)?nf0.format(v):nf1.format(v));
+const fP=(v,d=1)=>v==null||isNaN(v)?'–':(v*100).toFixed(d).replace('.',',')+'%';
+const fK=(k,v)=>KPI[k].type==='rate'?fP(v):fN(v);
+const fBig=v=>v==null?'–':Math.abs(v)>=1e6?nf1.format(v/1e6)+' jt':Math.abs(v)>=1e4?nf1.format(v/1e3)+' rb':fN(v);
+const fKb=(k,v)=>KPI[k].type==='rate'?fP(v):fBig(v);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=v=>String(v??'').trim().toUpperCase().replace(/\s+/g,' ');
+const cl=v=>String(v??'').trim().replace(/\s+/g,' ');
+const $=id=>document.getElementById(id);
+function toNum(v){ if(v==null||v==='')return null; if(typeof v==='number')return isFinite(v)?v:null;
+  let s=String(v).trim(); const pct=s.includes('%'); s=s.replace(/%/g,'').replace(/\s/g,''); if(!s||s==='-')return null;
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)||/^-?\d+,\d+$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,'');
+  const n=parseFloat(s); if(isNaN(n))return null; return pct?n/100:n; }
+function toRate(v){ if(v==null||v==='')return null; if(typeof v==='number')return v>1.5?v/100:v; const n=toNum(v); if(n==null)return null; return String(v).includes('%')?n:(n>1.5?n/100:n); }
+const dIn=(y,m)=>new Date(y,m,0).getDate();
+const kOf=(y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+const kL=(k,s)=>{ if(!k)return '?'; const [y,m]=k.split('-').map(Number); return (s?MONTHS_S:MONTHS_ID)[m-1]+' '+(s?String(y).slice(2):y); };
+const kM=k=>MONTHS_ID[+k.split('-')[1]-1];
+const nextK=k=>{ let [y,m]=k.split('-').map(Number); m++; if(m>12){m=1;y++;} return kOf(y,m); };
+function detectMonth(name){
+  const s=String(name).toLowerCase().replace(/\.(xlsx|xls|csv)$/,'').replace(/[_\-.,()]+/g,' ');
+  const re=/(?:(\d{1,2})\s+)?([a-z]+)\s+(20\d{2})/g; let m,o=null;
+  while((m=re.exec(s))){ const mo=MW[m[2]]; if(mo) o={key:kOf(+m[3],mo),day:m[1]?+m[1]:null}; }
+  if(!o){ const m2=s.match(/(20\d{2})\s*[\s\-\/]?\s*(0[1-9]|1[0-2])(?!\d)/); if(m2) o={key:kOf(+m2[1],+m2[2]),day:null}; }
+  return o;
+}
+const AVC=['#1f4fbf','#12a06f','#f79009','#7a5af8','#ee46bc','#06aed4','#d92d20','#2e90fa','#66c61c','#b54708'];
+const avColor=s=>AVC[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const initials=s=>s.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const achCol=a=>a==null?'#e4e7ec':a>=1.1?'#039855':a>=1?'#32d583':a>=.9?'#fda29b':a>=.75?'#f97066':'#d92d20';
+const achTxt=a=>a==null?'#98a2b3':(a>=1?(a>=1.1?'#fff':'#05603a'):(a>=.9?'#7a271a':'#fff'));
+
+/* ============ parser ============ */
+function parseAoa(aoa){
+  let hr=-1; for(let i=0;i<Math.min(aoa.length,40);i++){ if((aoa[i]||[]).some(c=>U(c)==='CLUB')){hr=i;break;} }
+  if(hr<0) throw new Error('Kolom "CLUB" tidak ditemukan — pastikan format laporan Data Area Manager.');
+  const g=aoa[hr]||[],sub=aoa[hr+1]||[],W=Math.max(g.length,sub.length),cols={}; let cur='';
+  for(let c=0;c<W;c++){ const gv=U(g[c]); if(gv)cur=gv; const sv=U(sub[c]);
+    if(gv==='CLUB')cols.club=c; if(gv==='AREA MANAGER'&&cols.am==null)cols.am=c; if(!sv)continue;
+    const grp=cur.includes('KESELURUHAN')?'poin':cur.includes('CORPORATE')?'corp':cur.includes('RENEWAL')?'ren':cur.includes('CLOSING')?'clo':cur.includes('BELI PT')?'pt':cur.includes('NJM')?'njm':(cur.includes('POIN')?'poin':null);
+    if(grp&&cols[grp+'.'+sv]==null)cols[grp+'.'+sv]=c; }
+  if(cols.club==null||cols['poin.TARGET']==null||cols['poin.ACTUAL']==null) throw new Error('Header POIN (TARGET/ACTUAL) tidak terbaca.');
+  const rows=[];
+  for(let r=hr+2;r<aoa.length;r++){ const row=aoa[r]||[]; const club=cl(row[cols.club]);
+    if(U(row[0]).startsWith('TOTAL')||U(club).startsWith('TOTAL'))break; if(!club)continue;
+    const v=k=>cols[k]==null?null:row[cols[k]];
+    const totNjm=toNum(v('clo.TOTAL NJM'))??toNum(v('njm.ACTUAL'));
+    rows.push({club,am:cl(v('am'))||'(Tanpa AM)',
+      poin:{t:toNum(v('poin.TARGET')),a:toNum(v('poin.ACTUAL'))},
+      ren:{t:toRate(v('ren.TARGET')),num:toNum(v('ren.RENEWAL')),den:toNum(v('ren.EXPIRING'))},
+      njm:{t:toNum(v('njm.TARGET')),a:toNum(v('njm.ACTUAL')),hc:toNum(v('njm.HC'))},
+      clo:{t:toRate(v('clo.TARGET')),den:toNum(v('clo.LEADS')),num:totNjm},
+      pt:{t:toRate(v('pt.TARGET')),num:toNum(v('pt.NJM BELI PT')),den:totNjm},
+      corp:{t:toNum(v('corp.TARGET')),a:toNum(v('corp.ACTUAL'))}});
+  }
+  if(!rows.length) throw new Error('Tidak ada baris club yang terbaca.');
+  return rows;
+}
+
+/* ============ state ============ */
+const S={files:[],set:{n:6,method:'moderat',growth:10,uplift:2,season:0,floor:0},ovr:{},notes:{},ovrAll:{},notesAll:{},page:'home',
+  kpi:'poin',q:'',am:'',status:'all',sort:{col:null,dir:1},homeKpi:'poin',propKpi:'all',pq:'',pam:'',pchg:'all',clubKpiMonth:'poin'};
+let M=null,charts={},fid=0;
+const STORE='targetDash.v2';
+function save(){ if(M){ S.ovrAll[M.target]=S.ovr; S.notesAll[M.target]=S.notes; } try{localStorage.setItem(STORE,JSON.stringify({files:S.files,set:S.set,ovrAll:S.ovrAll,notesAll:S.notesAll}));}catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(STORE)||'null'); if(d){ S.files=d.files||[]; Object.assign(S.set,d.set||{}); S.ovrAll=d.ovrAll||{}; S.notesAll=d.notesAll||{}; if(d.ovr&&!d.ovrAll) S._legacy={ovr:d.ovr,notes:d.notes||{}}; fid=S.files.reduce((a,f)=>Math.max(a,f.id||0),0); return true;} }catch(e){} return false; }
+function addFile(name,aoa,demo){ const d=detectMonth(name)||{};
+  const f={id:++fid,name,key:d.key||'',day:d.day||null,cov:'full',mtdDay:d.day||15,rows:null,err:null,demo:!!demo};
+  try{f.rows=parseAoa(aoa);}catch(e){f.err=e.message;} S.files.push(f); }
+const sortFiles=()=>S.files.sort((a,b)=>(a.key||'9').localeCompare(b.key||'9'));
+async function readFiles(list){
+  for(const file of list){ try{ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]];
+      addFile(file.name,XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true})); }
+    catch(e){ S.files.push({id:++fid,name:file.name,key:'',err:'Gagal membaca file: '+e.message}); } }
+  sortFiles(); save(); recompute();
+}
+
+/* ============ hitung ============ */
+function recompute(){
+  const valid=S.files.filter(f=>f.rows&&f.key), byKey={}; valid.forEach(f=>byKey[f.key]=f);
+  const keys=Object.keys(byKey).sort().slice(-S.set.n);
+  if(!keys.length){M=null;render();return;}
+  const clubs={};
+  keys.forEach(k=>{ const f=byKey[k]; const [y,m]=k.split('-').map(Number);
+    const fac=f.cov==='mtd'&&f.mtdDay>0?dIn(y,m)/Math.min(f.mtdDay,dIn(y,m)):1;
+    f.rows.forEach(r0=>{ const r=JSON.parse(JSON.stringify(r0));
+      if(fac!==1){ ['poin','njm','corp'].forEach(x=>{if(r[x].a!=null)r[x].a*=fac;}); ['ren','clo','pt'].forEach(x=>{ if(r[x].num!=null)r[x].num*=fac; if(x!=='ren'&&r[x].den!=null)r[x].den*=fac; }); }
+      const ck=U(r.club); if(!clubs[ck])clubs[ck]={key:ck,club:r.club,am:r.am,m:{}};
+      clubs[ck].am=r.am; clubs[ck].club=r.club; clubs[ck].m[k]=r; }); });
+  const list=Object.values(clubs);
+  list.forEach(c=>{c.st={}; KK.forEach(k=>c.st[k]=stats(c,k,keys));});
+  const order=byKey[keys[keys.length-1]].rows.map(r=>U(r.club));
+  list.sort((a,b)=>{const ia=order.indexOf(a.key),ib=order.indexOf(b.key); return (ia<0?999:ia)-(ib<0?999:ib);});
+  M={keys,byKey,clubs:list,target:nextK(keys[keys.length-1]),last:keys[keys.length-1],ams:[...new Set(list.map(c=>c.am))].sort()};
+  if(S._legacy){ if(!S.ovrAll[M.target]){S.ovrAll[M.target]=S._legacy.ovr; S.notesAll[M.target]=S._legacy.notes;} delete S._legacy; }
+  S.ovr=S.ovrAll[M.target]||(S.ovrAll[M.target]={}); S.notes=S.notesAll[M.target]||(S.notesAll[M.target]={});
+  render();
+}
+function cell(c,k,mk){ const r=c.m[mk]; if(!r)return null; const d=r[k];
+  if(KPI[k].type==='count') return {t:d.t,a:d.a,ach:d.t>0&&d.a!=null?d.a/d.t:null,active:(d.t>0)||(d.a>0),val:d.a};
+  const rate=d.den>0&&d.num!=null?d.num/d.den:null;
+  return {t:d.t,a:rate,num:d.num,den:d.den,ach:d.t>0&&rate!=null?rate/d.t:null,active:d.den>0,val:rate}; }
+function stats(c,k,keys){
+  const T=S.set,def=KPI[k],cells=keys.map(mk=>cell(c,k,mk));
+  const used=cells.map((x,i)=>({x,i})).filter(o=>o.x&&o.x.active&&o.x.val!=null), vals=used.map(o=>o.x.val);
+  let lastT=null; for(let i=cells.length-1;i>=0;i--){ if(cells[i]&&cells[i].t>0){lastT=cells[i].t;break;} }
+  const lc=cells[cells.length-1], lastAch=lc&&lc.ach!=null?lc.ach:null, lastMiss=lastAch!=null&&lastAch<1;
+  const ac=cells.filter(x=>x&&x.ach!=null), hit=ac.filter(x=>x.ach>=1).length, tot=ac.length;
+  const base0={cells,lastT,lastAch,lastMiss,hit,tot,nm:vals.length};
+  if(!vals.length) return {...base0,best:null,low:null,avg:null,wavg:null,prop:lastT,noHist:true};
+  const best=Math.max(...vals),low=Math.min(...vals); let avg,wavg;
+  if(def.type==='count'){ avg=vals.reduce((a,b)=>a+b,0)/vals.length; let sw=0,s=0; used.forEach((o,j)=>{sw+=j+1;s+=(j+1)*o.x.val;}); wavg=s/sw; }
+  else { const sn=used.reduce((a,o)=>a+o.x.num,0),sd=used.reduce((a,o)=>a+o.x.den,0); avg=sd>0?sn/sd:null;
+    let wn=0,wd=0; used.forEach((o,j)=>{wn+=(j+1)*o.x.num;wd+=(j+1)*o.x.den;}); wavg=wd>0?wn/wd:null; }
+  const base=T.method==='konservatif'?avg:T.method==='moderat'?wavg:T.method==='stretch'?(avg+best)/2:best;
+  let prop, noHist=false;
+  if(!(best>0)&&lastT>0){ prop=lastT; noHist=true; }
+  else if(def.type==='count'){ prop=base*(1+T.growth/100)*(1+T.season/100); if(T.floor>0&&lastT>0)prop=Math.max(prop,lastT*T.floor/100);
+    const r=def.round; prop=r>1?Math.ceil(prop/r)*r:Math.ceil(prop); }
+  else { prop=base+T.uplift/100; if(T.floor>0&&lastT>0)prop=Math.max(prop,lastT*T.floor/100); prop=Math.min(1,Math.max(0,Math.round(prop*1000)/1000)); }
+  let trend=0; if(vals.length>=2){ const pv=vals.slice(0,-1).reduce((a,b)=>a+b,0)/(vals.length-1),lv=vals[vals.length-1]; trend=pv===0?(lv>0?1:0):(lv-pv)/Math.abs(pv); }
+  return {...base0,best,low,avg,wavg,base,prop,trend,noHist};
+}
+const pOf=(c,k)=>{const o=S.ovr[c.key+'|'+k]; return o!=null?o:c.st[k].prop;};
+const isO=(c,k)=>S.ovr[c.key+'|'+k]!=null;
+function dlt(k,p,t){ if(p==null||!(t>0))return null; return KPI[k].type==='rate'?(p-t):(p/t-1); }
+function dltTxt(k,d){ if(d==null)return '–'; const v=KPI[k].type==='rate'?d*100:d*100; return (v>0?'+':'')+v.toFixed(1).replace('.',',')+(KPI[k].type==='rate'?' pp':'%'); }
+function dltCls(d){ return d==null?'flat':Math.abs(d)<0.005?'flat':d>0?'up':'down'; }
+function agg(cs,k,mk){ let t=0,a=0,num=0,den=0,tw=0,has=false;
+  cs.forEach(c=>{ const x=cell(c,k,mk); if(!x)return; has=true;
+    if(KPI[k].type==='count'){t+=x.t||0;a+=x.a||0;} else if(x.den>0){num+=x.num||0;den+=x.den;tw+=(x.t||0)*x.den;} });
+  if(!has)return null; if(KPI[k].type==='count')return {t,a,ach:t>0?a/t:null};
+  const rate=den>0?num/den:null,tr=den>0?tw/den:null; return {t:tr,a:rate,ach:tr>0&&rate!=null?rate/tr:null}; }
+function aggProp(cs,k){ if(KPI[k].type==='count')return cs.reduce((s,c)=>s+(pOf(c,k)||0),0);
+  let n=0,d=0; cs.forEach(c=>{const p=pOf(c,k),xs=c.st[k].cells.filter(x=>x&&x.den>0); if(p==null||!xs.length)return; const dd=xs.reduce((a,x)=>a+x.den,0)/xs.length; n+=p*dd; d+=dd;}); return d>0?n/d:null; }
+function aggLastT(cs,k){ if(KPI[k].type==='count')return cs.reduce((s,c)=>s+(c.st[k].lastT||0),0); return agg(cs,k,M.last)?.t; }
+
+/* ============ render dasar ============ */
+function destroyCharts(prefix){ Object.keys(charts).forEach(id=>{ if(!prefix||id.startsWith(prefix)){charts[id].destroy();delete charts[id];} }); }
+function render(){
+  destroyCharts();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.page));
+  ['home','kpi','club','am','prop','data','help'].forEach(p=>$('p-'+p).classList.toggle('hidden',p!==S.page));
+  renderFiles(); renderSide();
+  const need=['home','kpi','club','am','prop'];
+  if(!M&&need.includes(S.page)){ $('p-'+S.page).innerHTML=`<div class="card empty"><h3>Belum ada data</h3><p>Upload laporan Data Area Manager di menu <b>Data &amp; Upload</b>.</p><button class="btn pri" data-go="data">Buka Data &amp; Upload</button></div>`; return; }
+  ({home:rHome,kpi:rKpi,club:rClub,am:rAm,prop:rProp,help:rHelp,data:()=>{}})[S.page]();
+}
+function renderSide(){
+  $('navProp').textContent=M?`Proposal ${kM(M.target)}`:'Proposal Target';
+  $('cntFiles').textContent=S.files.length||'';
+  const miss=M?M.clubs.filter(c=>c.st.poin.lastMiss).length:0; $('cntMiss').textContent=miss||'';
+  $('sideFoot').innerHTML=M?`Periode acuan<br><b>${kL(M.keys[0])} – ${kL(M.last)}</b><br>${M.keys.length} bulan · ${M.clubs.length} club<br>Target untuk <b>${kL(M.target)}</b>`:'Belum ada data';
+}
+const head=(t,sub,right='')=>`<div class="ph"><div><h1>${t}</h1><p>${sub}</p></div><div class="row">${right}</div></div>`;
+const kpiSeg=(cur,attr,withAll)=>`<div class="seg">${withAll?`<button class="${cur==='all'?'on':''}" data-${attr}="all">Semua KPI</button>`:''}${KK.map(k=>`<button class="${k===cur?'on':''}" data-${attr}="${k}">${KPI[k].short}</button>`).join('')}</div>`;
+function spark(vals,w=70,h=26,color){ const v=vals.filter(x=>x!=null); if(v.length<2)return '';
+  const mx=Math.max(...v),mn=Math.min(...v),rg=mx-mn||1; const pts=vals.map((x,i)=>x==null?null:[(i*(w-6)/(vals.length-1))+3,h-3-((x-mn)/rg)*(h-6)]).filter(Boolean);
+  const up=v[v.length-1]>=v[0], col=color||(up?'#12a06f':'#d92d20'), last=pts[pts.length-1];
+  return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${col}"/></svg>`; }
+const badge=a=>a==null?'<span class="pillr n">–</span>':`<span class="pillr ${a>=1?'g':'r'}">${fP(a,0)}</span>`;
+const dots=c=>`<span class="dots">${c.st.poin.cells.map((x,i)=>`<i title="${kL(M.keys[i],true)}: ${x&&x.ach!=null?fP(x.ach,0):'–'}" style="background:${achCol(x?x.ach:null)}"></i>`).join('')}</span>`;
+const clubCell=(c,extra='')=>`<span class="club" data-club="${esc(c.key)}">${esc(c.club)}</span>${extra}<div class="amn">${esc(c.am)}</div>`;
+const newTag=(c,k)=>{const s=c.st[k]; return s.nm>0&&s.nm<M.keys.length?` <span class="pillr v" title="Data hanya ${s.nm} bulan">baru · ${s.nm} bln</span>`:s.noHist&&s.lastT>0?` <span class="pillr v" title="Belum ada actual, proposal = target terakhir">belum ada actual</span>`:'';};
+
+/* ============ BERANDA ============ */
+function insights(){
+  const C=M.clubs,L=M.last,P=M.keys.length>1?M.keys[M.keys.length-2]:null,out=[];
+  const g=agg(C,'poin',L),gp=P?agg(C,'poin',P):null;
+  if(g){ const d=gp?g.ach-gp.ach:null;
+    out.push({c:g.ach>=1?'good':'bad',e:g.ach>=1?'':'',t:`Achievement Poin total ${kM(L)} <b>${fP(g.ach)}</b> (actual ${fBig(g.a)} dari target ${fBig(g.t)})${d!=null?`, ${d>=0?'naik':'turun'} <b>${Math.abs(d*100).toFixed(1).replace('.',',')} poin</b> dibanding ${kM(P)}`:''}.`}); }
+  const hit=C.filter(c=>c.st.poin.lastAch!=null&&!c.st.poin.lastMiss).length, miss=C.filter(c=>c.st.poin.lastMiss).length;
+  out.push({c:'',e:'',t:`Bulan ${kM(L)}: <b style="color:var(--green)">${hit} club capai</b> target Poin, <b style="color:var(--red)">${miss} club tidak capai</b>.`});
+  const never=C.filter(c=>c.st.poin.tot>=2&&c.st.poin.hit===0);
+  if(never.length) out.push({c:'bad',e:'',t:`<b>${never.length} club</b> tidak pernah capai target Poin selama ${M.keys.length} bulan: ${never.slice(0,5).map(c=>`<span class="club" data-club="${esc(c.key)}">${esc(c.club.replace(/^FTL\s*-\s*/,''))}</span>`).join(', ')}${never.length>5?` dan ${never.length-5} lainnya`:''}. Target mereka perlu ditinjau.`});
+  const always=C.filter(c=>c.st.poin.tot>=2&&c.st.poin.hit===c.st.poin.tot);
+  if(always.length) out.push({c:'good',e:'',t:`<b>${always.length} club</b> selalu capai target Poin: ${always.slice(0,5).map(c=>`<span class="club" data-club="${esc(c.key)}">${esc(c.club.replace(/^FTL\s*-\s*/,''))}</span>`).join(', ')}${always.length>5?' …':''}.`});
+  const amd=M.ams.map(a=>({a,g:agg(C.filter(c=>c.am===a),'poin',L)})).filter(o=>o.g&&o.g.ach!=null).sort((x,y)=>y.g.ach-x.g.ach);
+  if(amd.length>1) out.push({c:'',e:'',t:`Area Manager terbaik ${kM(L)}: <b>${esc(amd[0].a)}</b> (${fP(amd[0].g.ach)}). Terendah: <b>${esc(amd[amd.length-1].a)}</b> (${fP(amd[amd.length-1].g.ach)}).`});
+  const kl=KK.map(k=>({k,g:agg(C,k,L)})).filter(o=>o.g&&o.g.ach!=null).sort((a,b)=>a.g.ach-b.g.ach)[0];
+  if(kl) out.push({c:kl.g.ach<1?'bad':'',e:'',t:`KPI paling lemah bulan ${kM(L)}: <b>${KPI[kl.k].label}</b> — achievement ${fP(kl.g.ach)}.`});
+  const pT=aggProp(C,'poin'),lT=aggLastT(C,'poin');
+  out.push({c:'good',e:'',t:`Usulan target Poin ${kM(M.target)}: <b>${fBig(pT)}</b> (${dltTxt('poin',dlt('poin',pT,lT))} vs target ${kM(L)}). Lihat menu <a href="#" data-go="prop"><b>Proposal ${kM(M.target)}</b></a>.`});
+  return out;
+}
+function rHome(){
+  const C=M.clubs,L=M.last,P=M.keys.length>1?M.keys[M.keys.length-2]:null,k=S.homeKpi;
+  const cards=KK.map(kk=>{ const g=agg(C,kk,L); if(!g)return '';
+    const gp=P?agg(C,kk,P):null, d=g.ach!=null&&gp&&gp.ach!=null?g.ach-gp.ach:null;
+    const miss=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null&&x.ach<1;}).length, tot=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null;}).length;
+    const cls=g.ach==null?'':g.ach>=1?'good':'bad', w=Math.min(100,(g.ach||0)*100);
+    return `<div class="kc" data-kpigo="${kk}"><div class="top"><div class="nm">${KPI[kk].label}<small>${kL(L)}</small></div></div>
+      <div class="sparkw">${spark(M.keys.map(mk=>agg(C,kk,mk)?.ach??null),84,30)}</div>
+      <div class="big ${cls}">${fP(g.ach)}</div>
+      <div class="meta">Actual <b>${fKb(kk,g.a)}</b> / Target ${fKb(kk,g.t)}</div>
+      <div class="bar"><i style="width:${w}%;background:${g.ach>=1?'linear-gradient(90deg,#32d583,#079455)':'linear-gradient(90deg,#f97066,#d92d20)'}"></i></div>
+      <div class="foot"><span>${d!=null?`<span class="delta ${dltCls(d)}">${d>=0?'▲':'▼'} ${Math.abs(d*100).toFixed(1).replace('.',',')} pt</span> vs ${kM(P).slice(0,3)}`:''}</span><span><span class="pillr r">${miss}</span> / ${tot} club tidak capai</span></div></div>`; }).join('');
+  $('p-home').innerHTML=head('Beranda',`Ringkasan performa ${M.clubs.length} club · ${kL(M.keys[0])} – ${kL(L)}`,`<span class="chip">Data terakhir: ${kL(L)}</span><button class="btn grn" data-go="prop">Lihat Proposal ${kL(M.target)} →</button>`)+
+  `<div class="kcards">${cards}</div>
+   <div class="g3"><div class="card"><h3>Catatan ${kM(L)}</h3><p class="cap">Poin penting dari data ${M.keys.length} bulan terakhir.</p><ul class="ins">${insights().map(i=>`<li class="${i.c}"><span class="e">${i.e}</span><span>${i.t}</span></li>`).join('')}</ul></div>
+     <div class="card"><h3>Status club bulan ${kM(L)}</h3><p class="cap">Jumlah club per kelompok achievement (${KPI[k].short}).</p><div class="chartbox s"><canvas id="chDonut"></canvas></div></div></div>
+   <div class="card" style="margin-top:16px"><div class="tb" style="margin:0 0 6px"><h3 style="margin:0">Tren</h3><span class="sp"></span>${kpiSeg(k,'hk')}</div>
+     <div class="g2" style="margin-top:8px"><div><p class="cap">Target vs Actual semua club per bulan, plus usulan ${kM(M.target)}</p><div class="chartbox"><canvas id="chTrend"></canvas></div></div>
+     <div><p class="cap">Achievement per Area Manager · ${kL(L)} (merah = di bawah 100%)</p><div class="chartbox"><canvas id="chAm"></canvas></div></div></div></div>
+   <div class="g2">${topList(k,true)}${topList(k,false)}</div>`;
+  drawTrend('chTrend',C,k); drawAm('chAm',k); drawDonut('chDonut',k);
+}
+function topList(k,worst){
+  const L=M.last, w=M.clubs.map(c=>({c,x:cell(c,k,L)})).filter(o=>o.x&&o.x.ach!=null).sort((a,b)=>worst?a.x.ach-b.x.ach:b.x.ach-a.x.ach).slice(0,8);
+  return `<div class="card"><h3 style="color:${worst?'var(--red)':'var(--green)'}">${worst?'Achievement terendah':'Achievement tertinggi'}</h3><p class="cap">${KPI[k].label} · ${kL(L)}</p>
+  <table class="dt" style="width:100%"><thead><tr><th style="text-align:left">Club</th><th>Actual</th><th>Target</th><th>Ach</th><th>Tren</th></tr></thead><tbody>${w.map(o=>`<tr><td>${clubCell(o.c)}</td><td class="n">${fK(k,o.x.a)}</td><td class="n">${fK(k,o.x.t)}</td><td class="n ${o.x.ach<1?'miss':'hit'}">${fP(o.x.ach,0)}</td><td class="c">${spark(o.c.st[k].cells.map(x=>x&&x.active?x.val:null),60,20)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawTrend(id,C,k){
+  const ser=M.keys.map(mk=>agg(C,k,mk)), isR=KPI[k].type==='rate', tp=aggProp(C,k);
+  charts[id]=new Chart($(id),{type:'bar',data:{labels:[...M.keys.map(x=>kL(x,true)),kL(M.target,true)+' (usulan)'],datasets:[
+    {label:'Target',data:[...ser.map(s=>s?.t??null),tp],backgroundColor:[...M.keys.map(()=>'#d3d9e4'),'#8fd3b0'],borderRadius:6,order:2},
+    {label:'Actual',data:[...ser.map(s=>s?.a??null),null],backgroundColor:ser.map(s=>s&&s.ach!=null&&s.ach<1?'#f97066':'#12a06f'),borderRadius:6,order:2},
+    {label:'Achievement %',type:'line',yAxisID:'y2',data:[...ser.map(s=>s?.ach!=null?s.ach*100:null),null],borderColor:'#111a2e',backgroundColor:'#111a2e',tension:.35,pointRadius:4,order:1}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},
+      tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.dataset.yAxisID==='y2'?(x.raw==null?'–':x.raw.toFixed(1)+'%'):fK(k,x.raw))}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}},y2:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}}}}});
+}
+function drawAm(id,k){
+  const amd=M.ams.map(a=>({a,g:agg(M.clubs.filter(c=>c.am===a),k,M.last)})).filter(o=>o.g&&o.g.ach!=null).sort((x,y)=>y.g.ach-x.g.ach);
+  charts[id]=new Chart($(id),{type:'bar',data:{labels:amd.map(o=>o.a),datasets:[{label:'Achievement',data:amd.map(o=>o.g.ach*100),backgroundColor:amd.map(o=>o.g.ach<1?'#f97066':'#12a06f'),borderRadius:6}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,onClick:(e,el)=>{ if(el.length){S.am=amd[el[0].index].a;S.page='kpi';render();} },
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.raw.toFixed(1)+'%'}}},scales:{x:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+}
+function drawDonut(id,k){
+  const b=[0,0,0,0]; M.clubs.forEach(c=>{const x=cell(c,k,M.last); if(!x||x.ach==null)return; const a=x.ach; b[a>=1?0:a>=.9?1:a>=.75?2:3]++;});
+  charts[id]=new Chart($(id),{type:'doughnut',data:{labels:['Capai (≥100%)','Hampir (90–99%)','Kurang (75–89%)','Jauh (<75%)'],datasets:[{data:b,backgroundColor:['#12a06f','#fda29b','#f97066','#b42318'],borderWidth:2,borderColor:'#fff'}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>`${x.label}: ${x.raw} club`}}}},
+    plugins:[{id:'c',afterDraw(ch){const {ctx,chartArea:a}=ch; const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2; ctx.save(); ctx.textAlign='center'; ctx.fillStyle='#101828'; ctx.font='700 22px system-ui'; ctx.fillText(b[0],cx,cy+2); ctx.font='500 11px system-ui'; ctx.fillStyle='#667085'; ctx.fillText('club capai',cx,cy+18); ctx.restore();}}]});
+}
+
+/* ============ PERFORMA KPI ============ */
+function filt(k,o){ o=o||{q:S.q,am:S.am,status:S.status}; let C=M.clubs;
+  if(o.q){const q=o.q.toLowerCase(); C=C.filter(c=>c.club.toLowerCase().includes(q)||c.am.toLowerCase().includes(q));}
+  if(o.am)C=C.filter(c=>c.am===o.am);
+  if(o.status==='miss')C=C.filter(c=>c.st[k].lastMiss);
+  if(o.status==='missall')C=C.filter(c=>c.st[k].tot>0&&c.st[k].hit===0);
+  if(o.status==='hit')C=C.filter(c=>c.st[k].lastAch!=null&&!c.st[k].lastMiss);
+  if(o.status==='new')C=C.filter(c=>c.st[k].nm<M.keys.length);
+  return C; }
+function sortC(C,k){ if(!S.sort.col)return C; const g=S.sort.col,d=S.sort.dir;
+  const val=c=>{const s=c.st[k]; if(g==='club')return c.club; if(g==='prop')return pOf(c,k); if(g==='delta')return dlt(k,pOf(c,k),s.lastT);
+    if(g.startsWith('ach:')){const x=s.cells[+g.slice(4)]; return x?x.ach:null;} if(g==='hit')return s.tot?s.hit/s.tot:null; return s[g];};
+  return [...C].sort((a,b)=>{const va=val(a),vb=val(b); if(va==null&&vb==null)return 0; if(va==null)return 1; if(vb==null)return -1; return (typeof va==='string'?va.localeCompare(vb):va-vb)*d;}); }
+const sTh=(col,lbl,cls='',attrs='')=>`<th class="so ${cls}" data-sort="${col}" ${attrs} title="Klik untuk urutkan">${lbl}${S.sort.col===col?(S.sort.dir>0?' ▲':' ▼'):''}</th>`;
+function filterBar(prefix,o,showStatus=true){
+  return `<input type="search" data-f="${prefix}q" placeholder="Cari club atau area manager" value="${esc(o.q)}">
+  <select data-f="${prefix}am"><option value="">Semua Area Manager</option>${M.ams.map(a=>`<option${a===o.am?' selected':''}>${esc(a)}</option>`).join('')}</select>
+  ${showStatus?`<select data-f="${prefix}status">${[['all','Semua status'],['miss','Tidak capai bulan terakhir'],['missall','Tidak capai semua bulan'],['hit','Capai bulan terakhir'],['new','Club baru / data kurang']].map(([v,l])=>`<option value="${v}"${o.status===v?' selected':''}>${l}</option>`).join('')}</select>`:''}`;
+}
+function rKpi(){
+  const k=S.kpi,def=KPI[k],isR=def.type==='rate'; const C=sortC(filt(k),k);
+  const h1=M.keys.map(mk=>`<th class="grp" colspan="3">${kL(mk)}</th>`).join('');
+  const h2=M.keys.map((mk,i)=>`<th>Target</th><th>Actual</th>${sTh('ach:'+i,'Ach')}`).join('');
+  const body=C.map((c,i)=>{ const s=c.st[k];
+    const mc=s.cells.map(x=>{ if(!x)return `<td class="na c" colspan="3">belum buka</td>`; const ms=x.ach!=null&&x.ach<1,ht=x.ach!=null&&x.ach>=1;
+      const tip=isR&&x.den!=null?` title="${def.numL} ${fN(x.num)} ÷ ${def.denL} ${fN(x.den)}"`:'';
+      return `<td class="n">${fK(k,x.t)}</td><td class="n ${ms?'miss':''}"${tip}>${x.a==null?'–':fK(k,x.a)}</td><td class="n ${ms?'miss':ht?'hit':'na'}">${x.ach==null?'–':fP(x.ach,0)}</td>`; }).join('');
+    const p=pOf(c,k),d=dlt(k,p,s.lastT);
+    return `<tr class="${s.lastMiss?'rm':''}"><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c,newTag(c,k))}</td>${mc}
+      <td class="n">${fK(k,s.best)}</td><td class="n">${fK(k,s.low)}</td><td class="n">${fK(k,s.avg)}</td><td class="c">${spark(s.cells.map(x=>x&&x.active?x.val:null),60,20)}</td>
+      <td class="c">${s.tot?`<span class="pillr ${s.hit===s.tot?'g':s.hit===0?'r':'a'}">${s.hit}/${s.tot}</span>`:'–'}</td>
+      <td class="n">${fK(k,s.lastT)}</td><td class="n" style="color:var(--green);font-weight:700">${fK(k,p)}${isO(c,k)?' ':''}</td><td class="n"><span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></td></tr>`; }).join('');
+  const tot=M.keys.map(mk=>{const g=agg(C,k,mk); if(!g)return '<td colspan=3></td>'; const ms=g.ach!=null&&g.ach<1; return `<td class="n">${fK(k,g.t)}</td><td class="n ${ms?'miss':''}">${fK(k,g.a)}</td><td class="n ${ms?'miss':g.ach!=null?'hit':''}">${fP(g.ach,0)}</td>`;}).join('');
+  $('p-kpi').innerHTML=head('Performa KPI','Target vs actual per club per bulan, dengan Best, Low dan Avg.',`<button class="btn grn" data-go="prop">Atur Proposal →</button>`)+
+  `<div class="card"><div class="tb">${kpiSeg(k,'kp')}</div>
+   <p class="cap" style="margin-top:-4px"><b>${def.label}</b> — ${def.desc}.</p>
+   <div class="tb">${filterBar('',{q:S.q,am:S.am,status:S.status})}<span class="muted">${C.length} club</span><span class="sp"></span>
+     <div class="legend"><span><i class="sw" style="background:var(--redBg);border:1px solid var(--redLine)"></i>Tidak capai</span><span><i class="sw" style="background:var(--greenBg);border:1px solid var(--greenLine)"></i>Capai</span></div></div>
+   <div class="tw"><table class="dt"><thead><tr><th class="sk c0" rowspan="2">No</th>${sTh('club','Club / Area Manager','sk c1','rowspan="2"')}${h1}<th class="grp st" colspan="6">Analisa ${M.keys.length} bulan (dari actual)</th><th class="grp pr" colspan="3">${kL(M.target)}</th></tr>
+   <tr>${h2}${sTh('best','Best')}${sTh('low','Low')}${sTh('avg','Avg')}<th>Tren</th>${sTh('hit','Tercapai')}${sTh('lastT','Target '+kM(M.last).slice(0,3))}${sTh('prop','Proposal')}${sTh('delta','Δ')}</tr></thead>
+   <tbody>${body||'<tr><td colspan="40" class="empty">Tidak ada club sesuai filter.</td></tr>'}</tbody>
+   <tfoot><tr><td class="sk c0"></td><td class="sk c1">TOTAL · ${C.length} club</td>${tot}<td colspan="5"></td><td class="n">${fK(k,aggLastT(C,k))}</td><td class="n" style="color:var(--green)">${fK(k,aggProp(C,k))}</td><td></td></tr></tfoot></table></div>
+   <p class="cap" style="margin:10px 2px 0">${isR?`Avg rate = total ${def.numL} ÷ total ${def.denL} selama periode (lebih adil daripada rata-rata persen). `:''}Hover angka actual rate untuk melihat pembilang/penyebut. Klik nama club untuk detail lengkap. Klik judul kolom untuk mengurutkan.</p></div>`;
+}
+
+/* ============ PETA CLUB (heatmap) ============ */
+function rClub(){
+  const C=filt('poin',{q:S.q,am:S.am,status:'all'}), L=M.last;
+  const body=C.map((c,i)=>{
+    const pm=c.st.poin.cells.map(x=>{const a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}">${a==null?'–':fP(a,0)}</td>`;}).join('');
+    const lk=KK.filter(k=>k!=='poin').map(k=>{const x=cell(c,k,L),a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}" title="${KPI[k].label}: actual ${x?fK(k,x.a):'–'} / target ${x?fK(k,x.t):'–'}">${a==null?'–':fP(a,0)}</td>`;}).join('');
+    const nMiss=KK.filter(k=>{const x=cell(c,k,L);return x&&x.ach!=null&&x.ach<1;}).length;
+    return `<tr><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c)}</td>${pm}<td style="width:6px;background:#fff;border:none"></td>${lk}<td class="c"><span class="pillr ${nMiss>=4?'r':nMiss>=2?'a':'g'}">${nMiss} / ${KK.length}</span></td></tr>`;}).join('');
+  $('p-club').innerHTML=head('Peta Club','Achievement semua club dalam satu tabel warna.','')+
+  `<div class="card"><div class="tb">${filterBar('',{q:S.q,am:S.am},false)}<span class="muted">${C.length} club</span><span class="sp"></span>
+   <div class="legend"><span><i class="sw" style="background:#039855"></i>≥110%</span><span><i class="sw" style="background:#32d583"></i>100–109%</span><span><i class="sw" style="background:#fda29b"></i>90–99%</span><span><i class="sw" style="background:#f97066"></i>75–89%</span><span><i class="sw" style="background:#d92d20"></i>&lt;75%</span></div></div>
+   <div class="tw"><table class="dt hm"><thead><tr><th class="sk c0" rowspan="2">No</th><th class="sk c1" rowspan="2">Club / Area Manager</th><th class="grp" colspan="${M.keys.length}">Achievement Poin per bulan</th><th rowspan="2" style="background:#fff;border:none"></th><th class="grp st" colspan="${KK.length-1}">Achievement KPI lain · ${kL(L)}</th><th rowspan="2">KPI tidak<br>capai ${kM(L).slice(0,3)}</th></tr>
+   <tr>${M.keys.map(mk=>`<th>${kL(mk,true)}</th>`).join('')}${KK.filter(k=>k!=='poin').map(k=>`<th>${KPI[k].short}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
+/* ============ AREA MANAGER ============ */
+function rAm(){
+  const L=M.last;
+  const cards=M.ams.map(a=>{ const C=M.clubs.filter(c=>c.am===a), g=agg(C,'poin',L), miss=C.filter(c=>c.st.poin.lastMiss).length;
+    return `<div class="amc" data-am="${esc(a)}"><div class="h"><div class="av" style="background:${avColor(a)}">${initials(a)}</div><div><b>${esc(a)}</b><span class="s" style="display:block">${C.length} club · <b style="display:inline;color:var(--red);font-size:11.5px">${miss}</b> tidak capai target Poin</span></div><span class="sp"></span>${spark(M.keys.map(mk=>agg(C,'poin',mk)?.ach??null),60,24)}</div>
+      <div class="m"><div><span>Ach Poin ${kM(L).slice(0,3)}</span><strong style="color:${g&&g.ach<1?'var(--red)':'var(--green)'}">${fP(g?.ach,0)}</strong></div><div><span>Actual</span><strong>${fBig(g?.a)}</strong></div><div><span>Usulan ${kM(M.target).slice(0,3)}</span><strong style="color:var(--green)">${fBig(aggProp(C,'poin'))}</strong></div></div></div>`; }).join('');
+  const rows=M.ams.map(a=>{ const C=M.clubs.filter(c=>c.am===a);
+    const pm=M.keys.map(mk=>{const g=agg(C,'poin',mk); return g&&g.ach!=null?`<td class="n ${g.ach<1?'miss':'hit'}">${fP(g.ach,0)}</td>`:'<td class="na c">–</td>';}).join('');
+    const lk=['njm','ren','clo','pt','corp'].map(k=>{const g=agg(C,k,L); return g&&g.ach!=null?`<td class="n ${g.ach<1?'miss':'hit'}" title="Actual ${fK(k,g.a)} / Target ${fK(k,g.t)}">${fP(g.ach,0)}</td>`:'<td class="na c">–</td>';}).join('');
+    return `<tr><td class="sk c1" style="left:0"><span class="club" data-am="${esc(a)}">${esc(a)}</span></td><td class="c">${C.length}</td>${pm}${lk}<td class="n">${fN(aggLastT(C,'poin'))}</td><td class="n" style="color:var(--green);font-weight:700">${fN(aggProp(C,'poin'))}</td><td class="n">${fN(aggProp(C,'njm'))}</td></tr>`; }).join('');
+  $('p-am').innerHTML=head('Area Manager','Klik kartu atau nama untuk melihat daftar club-nya.','')+
+  `<div class="amg">${cards}</div>
+   <div class="card"><h3>Tabel perbandingan Area Manager</h3><p class="cap">Achievement gabungan semua club milik AM tersebut.</p>
+   <div class="tw"><table class="dt"><thead><tr><th class="sk c1" rowspan="2" style="left:0">Area Manager</th><th rowspan="2">Club</th><th class="grp" colspan="${M.keys.length}">Ach Poin</th><th class="grp st" colspan="5">Ach KPI lain · ${kL(L,true)}</th><th class="grp pr" colspan="3">${kL(M.target)}</th></tr>
+   <tr>${M.keys.map(mk=>`<th>${kL(mk,true)}</th>`).join('')}<th>NJM</th><th>Renewal</th><th>Closing</th><th>PT</th><th>Corporate</th><th>Target Poin ${kM(L).slice(0,3)}</th><th>Usulan Poin</th><th>Usulan NJM</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* ============ PROPOSAL (menu terintegrasi) ============ */
+function methodName(m){ return {konservatif:'Rata-rata (Avg)',moderat:'Rata-rata tertimbang',stretch:'Tengah-tengah Avg & Best',best:'Best'}[m]; }
+function rProp(){
+  const T=S.set, K=S.propKpi, o={q:S.pq,am:S.pam,status:'all'};
+  let C=filt('poin',o);
+  const chgKpi=K==='all'?'poin':K;
+  if(S.pchg!=='all') C=C.filter(c=>{const d=dlt(chgKpi,pOf(c,chgKpi),c.st[chgKpi].lastT); const cls=dltCls(d); return S.pchg==='up'?cls==='up':S.pchg==='down'?cls==='down':cls==='flat';});
+  const pcards=KK.map(k=>{ const p=aggProp(M.clubs,k),t=aggLastT(M.clubs,k),d=dlt(k,p,t);
+    return `<div class="pc ${K===k?'on':''}" data-pk="${k}"><div class="nm">${KPI[k].short}</div><div class="v">${fKb(k,p)}</div><div class="o">Target ${kM(M.last).slice(0,3)}: ${fKb(k,t)} · <span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></div></div>`; }).join('');
+  // sebaran naik/turun (KPI terpilih atau poin)
+  let up=0,dn=0,fl=0; M.clubs.forEach(c=>{const cls=dltCls(dlt(chgKpi,pOf(c,chgKpi),c.st[chgKpi].lastT)); if(cls==='up')up++; else if(cls==='down')dn++; else fl++;});
+  const totc=up+dn+fl||1;
+  const settings=`<div class="card setcard"><div class="row"><h3 style="margin:0">Pengaturan perhitungan</h3><span class="muted" style="font-size:12.5px"></span></div>
+    <div class="setg" style="margin-top:12px">
+      <div class="fld"><label>Data acuan</label><select data-s="n">${[3,4,5,6].map(n=>`<option value="${n}"${T.n==n?' selected':''}>${n} bulan terakhir</option>`).join('')}</select><div class="h">Tersedia ${Object.keys(M.byKey).length} bulan</div></div>
+      <div class="fld"><label>Dasar perhitungan</label><select data-s="method">${['konservatif','moderat','stretch','best'].map(m=>`<option value="${m}"${T.method===m?' selected':''}>${methodName(m)}${m==='moderat'?' (disarankan)':''}</option>`).join('')}</select><div class="h">Bulan terbaru diberi bobot lebih besar</div></div>
+      <div class="fld"><label>Kenaikan Poin / NJM / Corporate</label><input type="number" data-s="growth" value="${T.growth}" step="1"><div class="h">% di atas dasar perhitungan</div></div>
+      <div class="fld"><label>Kenaikan Renewal / Closing / PT</label><input type="number" data-s="uplift" value="${T.uplift}" step="0.5"><div class="h">poin persen, mis. 2 → 36% jadi 38%</div></div>
+      <div class="fld"><label>Penyesuaian musim ${kM(M.target)}</label><input type="number" data-s="season" value="${T.season}" step="1"><div class="h">%, mis. −10 bila bulan ini biasanya sepi</div></div>
+      <div class="fld"><label>Batas minimum</label><input type="number" data-s="floor" value="${T.floor}" step="5" min="0"><div class="h">% dari target lama. 0 = tidak dipakai</div></div>
+    </div>
+    <div class="formula">Rumus: KPI angka = <code>${methodName(T.method)} actual ${M.keys.length} bln × ${(1+T.growth/100).toFixed(2).replace('.',',')}${T.season?` × ${(1+T.season/100).toFixed(2).replace('.',',')}`:''}</code> · KPI rate = <code>${methodName(T.method)} + ${String(T.uplift).replace('.',',')} poin %</code>${T.floor>0?` · minimal <code>${T.floor}% target ${kM(M.last)}</code>`:''}</div></div>`;
+  let table;
+  if(K==='all'){
+    const h1=KK.map(k=>`<th class="grp${k==='poin'?' pr':''}" colspan="3">${KPI[k].label}</th>`).join('');
+    const h2=KK.map(()=>`<th>Target ${kM(M.last).slice(0,3)}</th><th>Target ${kM(M.target).slice(0,3)}</th><th>Δ</th>`).join('');
+    const body=C.map((c,i)=>`<tr class="${c.st.poin.lastMiss?'rm':''}"><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c,newTag(c,'poin')+noteTag(c))}</td><td class="c"><button class="ebtn" data-edit="${esc(c.key)}">Edit</button></td><td class="c">${dots(c)}</td>${
+      KK.map(k=>{const s=c.st[k],p=pOf(c,k),d=dlt(k,p,s.lastT),isR=KPI[k].type==='rate';
+        return `<td class="n ${s.lastMiss?'miss':''}" title="${s.lastMiss?'Tidak capai target '+kM(M.last):''}">${fK(k,s.lastT)}</td><td class="pin c"><input type="number" step="${isR?0.1:KPI[k].round}" value="${p==null?'':(isR?(p*100).toFixed(1):p)}" class="${isO(c,k)?'ovr':''}" data-ovr="${esc(c.key)}|${k}" title="Otomatis: ${fK(k,s.prop)} · Avg ${fK(k,s.avg)} · Best ${fK(k,s.best)} · Low ${fK(k,s.low)}">${isR?'%':''}</td><td class="n"><span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></td>`;}).join('')}</tr>`).join('');
+    const tf=KK.map(k=>{const p=aggProp(C,k),t=aggLastT(C,k); return `<td class="n">${fK(k,t)}</td><td class="n" style="color:var(--green)">${fK(k,p)}</td><td class="n"><span class="delta ${dltCls(dlt(k,p,t))}">${dltTxt(k,dlt(k,p,t))}</span></td>`;}).join('');
+    table=`<div class="tw"><table class="dt"><thead><tr><th class="sk c0" rowspan="2">No</th><th class="sk c1" rowspan="2">Club / Area Manager</th><th rowspan="2"></th><th rowspan="2" title="Achievement Poin per bulan">Poin<br>${M.keys.map(k=>kL(k,true).slice(0,3)).join('·')}</th>${h1}</tr><tr>${h2}</tr></thead>
+      <tbody>${body}</tbody><tfoot><tr><td class="sk c0"></td><td class="sk c1">TOTAL · ${C.length} club</td><td></td><td></td>${tf}</tr></tfoot></table></div>`;
+  } else {
+    const k=K,def=KPI[k],isR=def.type==='rate';
+    const body=C.map((c,i)=>{const s=c.st[k],p=pOf(c,k),d=dlt(k,p,s.lastT);
+      const mc=s.cells.map(x=>!x?'<td class="na c">–</td>':`<td class="n ${x.ach!=null&&x.ach<1?'miss':x.ach!=null?'hit':''}" title="Target ${fK(k,x.t)} · Ach ${fP(x.ach,0)}">${fK(k,x.a)}</td>`).join('');
+      const why=s.noHist?'Belum ada actual → pakai target terakhir':`${methodName(S.set.method)} ${fK(k,s.base)} ${isR?`+ ${String(S.set.uplift).replace('.',',')} pp`:`+ ${S.set.growth}%${S.set.season?` ${S.set.season>0?'+':''}${S.set.season}% musim`:''}`}`;
+      return `<tr class="${s.lastMiss?'rm':''}"><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c,newTag(c,k)+noteTag(c))}</td><td class="c"><button class="ebtn" data-edit="${esc(c.key)}">Edit</button></td>${mc}<td class="n">${fK(k,s.low)}</td><td class="n">${fK(k,s.avg)}</td><td class="n">${fK(k,s.best)}</td>
+        <td class="c">${s.tot?`<span class="pillr ${s.hit===s.tot?'g':s.hit===0?'r':'a'}">${s.hit}/${s.tot}</span>`:'–'}</td><td class="n ${s.lastMiss?'miss':''}">${fK(k,s.lastT)}</td>
+        <td class="pin c"><input type="number" step="${isR?0.1:def.round}" value="${p==null?'':(isR?(p*100).toFixed(1):p)}" class="${isO(c,k)?'ovr':''}" data-ovr="${esc(c.key)}|${k}">${isR?'%':''}</td>
+        <td class="n"><span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></td><td class="muted" style="font-size:11.5px">${isO(c,k)?'Manual (otomatis: '+fK(k,s.prop)+')':why}</td></tr>`;}).join('');
+    table=`<div class="tw"><table class="dt"><thead><tr><th class="sk c0" rowspan="2">No</th><th class="sk c1" rowspan="2">Club / Area Manager</th><th rowspan="2"></th><th class="grp" colspan="${M.keys.length}">Actual per bulan</th><th class="grp st" colspan="4">Analisa</th><th class="grp pr" colspan="4">${kL(M.target)}</th></tr>
+      <tr>${M.keys.map(mk=>`<th>${kL(mk,true)}</th>`).join('')}<th>Low</th><th>Avg</th><th>Best</th><th>Tercapai</th><th>Target ${kM(M.last).slice(0,3)}</th><th>Target ${kM(M.target).slice(0,3)}</th><th>Δ</th><th style="text-align:left">Dasar hitung</th></tr></thead>
+      <tbody>${body}</tbody><tfoot><tr><td class="sk c0"></td><td class="sk c1">TOTAL · ${C.length} club</td><td></td>${M.keys.map(mk=>`<td class="n">${fK(k,agg(C,k,mk)?.a)}</td>`).join('')}<td colspan="4"></td><td class="n">${fK(k,aggLastT(C,k))}</td><td class="n" style="color:var(--green)">${fK(k,aggProp(C,k))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+  }
+  const amRows=M.ams.map(a=>{const cs=M.clubs.filter(c=>c.am===a); return `<tr><td><span class="club" data-pam="${esc(a)}">${esc(a)}</span></td><td class="c">${cs.length}</td>${KK.map(k=>{const p=aggProp(cs,k),t=aggLastT(cs,k),d=dlt(k,p,t); return `<td class="n"><b style="color:var(--green)">${fK(k,p)}</b><div class="amn"><span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></div></td>`;}).join('')}</tr>`;}).join('');
+  const nOvr=Object.keys(S.ovr).length;
+  $('p-prop').innerHTML=`<div class="phero"><h1>Proposal Target ${kL(M.target)}</h1>
+    <p>Usulan dihitung dari actual ${kL(M.keys[0])} – ${kL(M.last)}. Untuk menetapkan target, ubah angka di kolom Target ${kM(M.target)} langsung di tabel, atau klik <b>Edit</b> di baris club. ${nOvr?`<b style="color:#93370d">${nOvr} angka sudah diubah manual.</b>`:''}</p>
+    <div class="row"><button class="btn w" id="bX">Export Excel</button><button class="btn" id="bP">Export PDF</button><button class="btn" id="bB">Ubah massal</button><button class="btn" id="bC">CSV</button>${nOvr||Object.keys(S.notes).length?`<button class="btn ghost" id="bR">Kembalikan semua ke otomatis</button>`:''}</div></div>
+  ${settings}
+  <div class="pcards">${pcards}</div>
+  <div class="g3" style="margin-bottom:16px"><div class="card"><h3>Ringkasan usulan per Area Manager</h3><p class="cap">Total usulan ${kM(M.target)} dan perubahannya vs target ${kM(M.last)}. Klik nama untuk filter.</p>
+     <div class="tw" style="max-height:460px"><table class="dt" style="width:100%"><thead><tr><th style="text-align:left">Area Manager</th><th>Club</th>${KK.map(k=>`<th>${KPI[k].short}</th>`).join('')}</tr></thead><tbody>${amRows}</tbody></table></div></div>
+   <div class="card"><h3>Arah perubahan target · ${KPI[chgKpi].short}</h3><p class="cap">Dibanding target ${kM(M.last)}, berapa club yang targetnya naik / turun. Klik untuk filter.</p>
+     <div class="mix"><i style="width:${up/totc*100}%;background:#12a06f"></i><i style="width:${fl/totc*100}%;background:#d0d5dd"></i><i style="width:${dn/totc*100}%;background:#f97066"></i></div>
+     <div class="row" style="margin-top:10px">
+       <button class="btn sm ${S.pchg==='up'?'pri':''}" data-pc="up">▲ Naik <b>${up}</b></button>
+       <button class="btn sm ${S.pchg==='flat'?'pri':''}" data-pc="flat">= Tetap <b>${fl}</b></button>
+       <button class="btn sm ${S.pchg==='down'?'pri':''}" data-pc="down">▼ Turun <b>${dn}</b></button>
+       ${S.pchg!=='all'?'<button class="btn sm ghost" data-pc="all">Tampilkan semua</button>':''}</div>
+     <p class="cap" style="margin-top:12px">Target turun berarti target lama di atas actual club selama ${M.keys.length} bulan. Isi <i>Batas minimum</i> jika target tidak boleh turun.</p></div></div>
+  <div class="card"><div class="tb">${kpiSeg(K,'pk',true)}</div>
+   <div class="tb">${filterBar('p',{q:S.pq,am:S.pam},false)}<span class="muted">${C.length} club</span><span class="sp"></span>
+    <div class="legend"><span><i class="sw" style="background:#f3fdf7;border:1px solid var(--greenLine)"></i>Otomatis</span><span><i class="sw" style="background:#fff8e6;border:1px solid #f0b74c"></i>Diubah manual</span><span><i class="sw" style="background:var(--redBg);border:1px solid var(--redLine)"></i>Tidak capai target ${kM(M.last).slice(0,3)}</span></div></div>
+   ${table}
+   <p class="cap" style="margin:10px 2px 0">${K==='all'?'Ketik angka di kolom Target lalu tekan Enter untuk menyimpan. Kosongkan kotak untuk kembali ke angka otomatis. Pilih satu KPI untuk melihat actual per bulan dan dasar hitungnya.':'Ketik angka lalu tekan Enter untuk menyimpan. Kosongkan kotak untuk kembali ke angka otomatis.'}</p></div>`;
+  S._plist=C.map(c=>c.key);
+  $('bX').onclick=e=>runBtn(e.currentTarget,'Menyiapkan Excel…','Excel diunduh',()=>exportX(C));
+  $('bP').onclick=e=>runBtn(e.currentTarget,'Menyiapkan PDF…','PDF diunduh',()=>exportPdf(C));
+  $('bC').onclick=e=>runBtn(e.currentTarget,'Menyiapkan…','CSV diunduh',()=>exportC(C));
+  $('bB').onclick=()=>openBulk(C);
+  if($('bR'))$('bR').onclick=()=>{ const prev={ovr:{...S.ovr},notes:{...S.notes}}; const n=Object.keys(S.ovr).length; S.ovr={}; S.notes={}; save(); rerenderKeep();
+    toast(`${n} angka dikembalikan ke hitungan otomatis.`,'ok',{label:'Urungkan',fn:()=>{S.ovr=prev.ovr;S.notes=prev.notes;save();rerenderKeep();}}); };
+}
+
+/* ============ PANDUAN ============ */
+function rHelp(){
+  const T=S.set;
+  $('p-help').innerHTML=head('Panduan','Cara membaca dashboard dan cara usulan target dihitung.','')+
+  `<div class="card"><h3>Alur kerja</h3><div class="steps" style="margin-top:10px">
+    <div class="stp"><div class="n">1</div><b>Upload data</b><p class="muted">Menu <i>Data &amp; Upload</i>: masukkan laporan akhir bulan 3–6 bulan terakhir.</p></div>
+    <div class="stp"><div class="n">2</div><b>Lihat kondisi</b><p class="muted"><i>Beranda</i>, <i>Peta Club</i>, <i>Area Manager</i>: siapa yang capai, siapa yang merah.</p></div>
+    <div class="stp"><div class="n">3</div><b>Atur rumus</b><p class="muted">Di menu <i>Proposal</i>: pilih dasar perhitungan &amp; persentase kenaikan.</p></div>
+    <div class="stp"><div class="n">4</div><b>Finalisasi &amp; export</b><p class="muted">Sesuaikan angka per club bila perlu, lalu Export Excel.</p></div></div></div>
+  <div class="card"><h3>Istilah</h3><ul>
+    <li><b>Achievement (Ach)</b> = Actual ÷ Target. <span style="color:var(--red);font-weight:700">Merah</span> = di bawah 100% (tidak capai), <span style="color:var(--green);font-weight:700">hijau</span> = capai.</li>
+    <li><b>Best</b> = actual tertinggi · <b>Low</b> = actual terendah · <b>Avg</b> = rata-rata actual selama periode acuan.</li>
+    <li><b>Tercapai 2/3</b> = club capai target di 2 dari 3 bulan.</li>
+    <li><b>Δ</b> = perubahan usulan dibanding target bulan terakhir (KPI angka dalam %, KPI rate dalam poin persen / pp).</li>
+    <li>KPI rate: Renewal = Renewal ÷ Expiring · Closing = NJM ÷ Leads · PT Rate = NJM beli PT ÷ Total NJM. Avg-nya dihitung gabungan (total ÷ total).</li>
+    <li>Label <span class="pillr v">baru · 2 bln</span> = club yang datanya belum lengkap — cek manual usulannya.</li></ul></div>
+  <div class="card"><h3>Rumus usulan target (pengaturan saat ini)</h3>
+    <p><b>Dasar perhitungan:</b> ${methodName(T.method)} dari actual ${T.n} bulan terakhir.</p>
+    <ul><li><b>Rata-rata</b>: semua bulan sama bobot.</li><li><b>Rata-rata tertimbang</b> (rekomendasi): bulan terbaru bobot paling besar (bobot 1, 2, 3 …), jadi target mengikuti kondisi terkini.</li><li><b>Tengah-tengah Avg &amp; Best</b>: target menantang.</li><li><b>Best</b>: paling agresif, sama dengan bulan terbaik.</li></ul>
+    <p>KPI angka (Poin, NJM, Corporate): <code>dasar × (1 + ${T.growth}%)${T.season?` × (1 + ${T.season}%)`:''}</code>, dibulatkan ke atas (Poin per 100, NJM per 1, Corporate per 50).<br>
+    KPI rate (Renewal, Closing, PT): <code>dasar + ${T.uplift} poin persen</code>, maksimal 100%.${T.floor>0?`<br>Batas minimum: tidak boleh di bawah <code>${T.floor}% × target terakhir</code>.`:''}<br>
+    Club yang belum pernah punya actual memakai target terakhir.</p></div>
+  <div class="card"><h3>Format file</h3><p>Laporan “Data Area Manager” (.xlsx / .xls / .csv) dengan header NO, CLUB, AREA MANAGER, POIN (KESELURUHAN), RENEWAL RATE, TOTAL NJM, CLOSING RATE, NJM BELI PT RATE %, POIN (CORPORATE) beserta sub-kolom TARGET/ACTUAL dst. Baris TOTAL diabaikan. Bulan dibaca dari nama file, misalnya “… 30 November 2026.xlsx”. Bila file berisi posisi tengah bulan, pilih <i>Cakupan: MTD</i> di menu Data agar actual diproyeksikan ke sebulan penuh.</p>
+  <p class="muted">Data tersimpan di browser ini (tidak dikirim ke mana pun). Setelah dibuka sekali, aplikasi bisa dipakai tanpa internet. Versi ${APP_VERSION}.</p></div>`;
+}
+
+/* ============ DATA ============ */
+function renderFiles(){
+  const used=new Set(M?M.keys:[]),dup={}; S.files.forEach(f=>{if(f.key&&f.rows)dup[f.key]=(dup[f.key]||0)+1;});
+  $('fileList').innerHTML=!S.files.length?'':`<table class="files"><thead><tr><th>File</th><th>Bulan data</th><th>Cakupan</th><th>Club</th><th>Status</th><th></th></tr></thead><tbody>${S.files.map(f=>{
+    let st=f.err?`<span class="pillr r" title="${esc(f.err)}">Error</span>`:!f.key?'<span class="pillr a">Isi bulan</span>':used.has(f.key)&&M.byKey[f.key]===f?'<span class="pillr g">Dipakai</span>':`<span class="pillr n">${dup[f.key]>1?'Duplikat bulan':'Di luar periode'}</span>`;
+    return `<tr><td><span class="fname" title="${esc(f.name)}">${esc(f.name)}</span>${f.err?`<div style="color:var(--red);font-size:11.5px">${esc(f.err)}</div>`:''}</td>
+    <td><input type="month" value="${f.key||''}" data-fid="${f.id}" data-act="key"></td>
+    <td>${f.rows?`<select data-fid="${f.id}" data-act="cov"><option value="full"${f.cov==='full'?' selected':''}>Bulan penuh</option><option value="mtd"${f.cov==='mtd'?' selected':''}>MTD s/d tgl</option></select> ${f.cov==='mtd'?`<input type="number" min="1" max="31" value="${f.mtdDay}" data-fid="${f.id}" data-act="day">`:''}`:'–'}</td>
+    <td>${f.rows?f.rows.length:'–'}</td><td>${st}</td><td><button class="btn sm ghost" data-fid="${f.id}" data-act="del"></button></td></tr>`;}).join('')}</tbody></table>`;
+  const al=[];
+  S.files.forEach(f=>{ if(!f.rows||!f.key||f.cov!=='full')return; let t=0,a=0; f.rows.forEach(r=>{t+=r.poin.t||0;a+=r.poin.a||0;});
+    if(t>0&&a/t<0.25) al.push(`<div class="alert warn"><div><b>${kL(f.key)}</b>: total achievement Poin hanya ${fP(a/t)} — sepertinya data <b>awal bulan</b>. Upload laporan akhir bulan, atau ubah Cakupan ke “MTD s/d tgl”.</div></div>`); });
+  if(M&&M.keys.length<3) al.push(`<div class="alert info">Baru ${M.keys.length} bulan data. Disarankan minimal 3 bulan.</div>`);
+  if(M) al.push(`<div class="alert info">Dipakai: <b>${kL(M.keys[0])} – ${kL(M.last)}</b> (${M.keys.length} bulan, ${M.clubs.length} club) → usulan target untuk <b>${kL(M.target)}</b>.</div>`);
+  $('alerts').innerHTML=al.join('');
+}
+
+/* ============ MODAL CLUB ============ */
+function openClub(key){
+  const c=M.clubs.find(x=>x.key===key); if(!c)return; const lk=M.keys;
+  $('mbox').innerHTML=`<div class="mh"><div class="row" style="gap:12px"><div class="av" style="background:${avColor(c.am)};width:44px;height:44px">${initials(c.club.replace(/^(FTL|Stride)\s*(Pilates)?\s*-\s*/,''))}</div><div><h2>${esc(c.club)}</h2><div class="muted">Area Manager <b>${esc(c.am)}</b> · ${kL(lk[0])} – ${kL(lk[lk.length-1])}</div></div></div><button class="btn" id="mX">Tutup </button></div>
+  <div class="mg">${KK.map(k=>{const s=c.st[k],isR=KPI[k].type==='rate',p=pOf(c,k),d=dlt(k,p,s.lastT);
+    return `<div class="mk"><h4><span>${KPI[k].label}</span>${s.tot?`<span class="pillr ${s.hit===s.tot?'g':s.hit===0?'r':'a'}">${s.hit}/${s.tot} capai</span>`:''}</h4><div class="cb"><canvas id="mc_${k}"></canvas></div>
+    <table><thead><tr><th>Bulan</th><th>Target</th><th>Actual</th><th>Ach</th></tr></thead><tbody>${s.cells.map((x,i)=>x?`<tr><td>${kL(lk[i],true)}</td><td>${fK(k,x.t)}</td><td class="${x.ach!=null&&x.ach<1?'miss':''}">${fK(k,x.a)}${isR&&x.den!=null?` <span class="muted">(${fN(x.num)}/${fN(x.den)})</span>`:''}</td><td class="${x.ach==null?'':x.ach<1?'miss':'hit'}">${fP(x.ach,0)}</td></tr>`:`<tr><td>${kL(lk[i],true)}</td><td colspan="3" class="muted">belum ada data</td></tr>`).join('')}</tbody></table>
+    <div class="s4"><div><span>Best</span><b>${fK(k,s.best)}</b></div><div><span>Low</span><b>${fK(k,s.low)}</b></div><div><span>Avg</span><b>${fK(k,s.avg)}</b></div><div class="p"><span>Usulan ${kM(M.target).slice(0,3)}</span><b>${fK(k,p)}</b></div></div>
+    <div style="font-size:11.5px;margin-top:5px" class="muted">vs target ${kM(M.last)}: <span class="delta ${dltCls(d)}">${dltTxt(k,d)}</span></div></div>`;}).join('')}</div>
+  ${(()=>{const r=lk.map(mk=>{const x=c.m[mk]; return x&&x.njm.hc>0?`<div class="stp" style="padding:10px"><span class="muted" style="font-size:11.5px">${kL(mk,true)}</span><br><b>${fN(x.njm.a/x.njm.hc)}</b> NJM per sales <span class="muted">(HC ${fN(x.njm.hc)})</span></div>`:null;}).filter(Boolean);
+    return r.length?`<div class="mk" style="margin-top:14px"><h4>Produktivitas sales (NJM ÷ HC)</h4><div class="steps" style="grid-template-columns:repeat(${r.length},1fr)">${r.join('')}</div></div>`:'';})()}`;
+  $('modal').classList.add('on'); $('mX').onclick=closeM;
+  KK.forEach(k=>{const s=c.st[k],isR=KPI[k].type==='rate';
+    charts['m_'+k]=new Chart($('mc_'+k),{type:'line',data:{labels:[...lk.map(x=>kL(x,true)),kL(M.target,true)],datasets:[
+      {label:'Target',data:[...s.cells.map(x=>x?x.t:null),pOf(c,k)],borderColor:'#98a2b3',borderDash:[5,4],pointRadius:[...s.cells.map(()=>2),6],pointBackgroundColor:[...s.cells.map(()=>'#98a2b3'),'#12a06f'],pointBorderColor:'#fff',tension:.25},
+      {label:'Actual',data:[...s.cells.map(x=>x&&x.active?x.a:null),null],borderColor:'#1f4fbf',backgroundColor:'rgba(31,79,191,.07)',fill:true,pointBackgroundColor:s.cells.map(x=>x&&x.ach!=null&&x.ach<1?'#d92d20':'#12a06f'),pointRadius:5,pointBorderColor:'#fff',tension:.25}]},
+      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+fK(k,x.raw)}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}}}}});});
+}
+function closeM(){ $('modal').classList.remove('on'); destroyCharts('m_'); }
+
+/* ============ EXPORT ============ */
+function rowsProp(C){
+  const h=['No','Club','Area Manager']; KK.forEach(k=>{const L=KPI[k].short; h.push(`${L} - Low`,`${L} - Avg`,`${L} - Best`,`${L} - Target ${kL(M.last,true)}`,`${L} - Ach ${kL(M.last,true)} (%)`,`${L} - Otomatis`,`${L} - TARGET ${kL(M.target,true)}`,`${L} - Perubahan`);});
+  return [h,...C.map((c,i)=>{const r=[i+1,c.club,c.am]; KK.forEach(k=>{const s=c.st[k],p=pOf(c,k),isR=KPI[k].type==='rate',f=v=>v==null?'':(isR?Math.round(v*10000)/100:Math.round(v*100)/100);
+    r.push(f(s.low),f(s.avg),f(s.best),f(s.lastT),s.lastAch==null?'':Math.round(s.lastAch*10000)/100,f(s.prop),f(p),dltTxt(k,dlt(k,p,s.lastT)));}); return r;})];
+}
+function exportX(C){
+  const wb=XLSX.utils.book_new();
+  // sheet ringkas (siap pakai)
+  const h=['No','Club','Area Manager'];
+  KK.forEach(k=>h.push(`${KPI[k].short} Target ${kL(M.last,true)}${KPI[k].type==='rate'?' (%)':''}`,`${KPI[k].short} TARGET ${kL(M.target,true).toUpperCase()}${KPI[k].type==='rate'?' (%)':''}`));
+  h.push('Diubah manual','Catatan');
+  const fx=(k,v)=>v==null?'':KPI[k].type==='rate'?Math.round(v*1000)/10:Math.round(v*100)/100;
+  const simple=[h,...C.map((c,i)=>{const r=[i+1,c.club,c.am]; KK.forEach(k=>r.push(fx(k,c.st[k].lastT),fx(k,pOf(c,k))));
+    r.push(KK.filter(k=>isO(c,k)).map(k=>KPI[k].short).join(', '),S.notes[c.key]||''); return r;})];
+  const w1=XLSX.utils.aoa_to_sheet([[`PROPOSAL TARGET ${kL(M.target).toUpperCase()}`],[`Dasar: actual ${kL(M.keys[0])} – ${kL(M.last)} · ${methodName(S.set.method)} · growth ${S.set.growth}% · rate +${S.set.uplift} pp`],[],...simple]);
+  w1['!cols']=[{wch:5},{wch:30},{wch:24},...KK.flatMap(()=>[{wch:14},{wch:16}]),{wch:22},{wch:40}];
+  XLSX.utils.book_append_sheet(wb,w1,'Target '+kL(M.target,true));
+  const w2=XLSX.utils.aoa_to_sheet(rowsProp(C)); w2['!cols']=[{wch:5},{wch:30},{wch:24}];
+  XLSX.utils.book_append_sheet(wb,w2,'Analisa Lengkap');
+  KK.forEach(k=>{const isR=KPI[k].type==='rate',f=v=>v==null?'':(isR?Math.round(v*10000)/100:Math.round(v*100)/100);
+    const hh=['No','Club','Area Manager']; M.keys.forEach(mk=>hh.push(`${kL(mk,true)} Target`,`${kL(mk,true)} Actual`,`${kL(mk,true)} Ach %`)); hh.push('Best','Low','Avg','Tercapai',`Target ${kL(M.target,true)}`);
+    const rr=C.map((c,i)=>{const s=c.st[k],r=[i+1,c.club,c.am]; s.cells.forEach(x=>{ if(!x)r.push('','',''); else r.push(f(x.t),f(x.a),x.ach==null?'':Math.round(x.ach*10000)/100);}); r.push(f(s.best),f(s.low),f(s.avg),s.tot?`${s.hit}/${s.tot}`:'',f(pOf(c,k))); return r;});
+    const sh=XLSX.utils.aoa_to_sheet([hh,...rr]); sh['!cols']=[{wch:5},{wch:30},{wch:24}]; XLSX.utils.book_append_sheet(wb,sh,KPI[k].short.slice(0,28));});
+  XLSX.writeFile(wb,`Proposal Target ${kL(M.target)}.xlsx`);
+}
+function exportC(C){ const csv=rowsProp(C).map(r=>r.map(v=>{const s=String(v); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'})); a.download=`Proposal Target ${kL(M.target)}.csv`; a.click(); }
+
+/* ============ FEEDBACK ============ */
+const CHECK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
+function toast(msg,type='ok',action){
+  const box=$('toasts'),el=document.createElement('div'); el.className='toast '+type; el.setAttribute('role',type==='err'?'alert':'status');
+  el.innerHTML=`<span>${msg}</span>`;
+  if(action){const b=document.createElement('button'); b.textContent=action.label; b.onclick=()=>{el.remove(); action.fn();}; el.append(b);}
+  const x=document.createElement('button'); x.className='x'; x.setAttribute('aria-label','Tutup'); x.textContent='✕'; x.onclick=()=>el.remove(); el.append(x);
+  box.append(el); while(box.children.length>3) box.firstChild.remove();
+  if(type!=='err'){ const life=action?7000:4000; let tm=setTimeout(()=>el.remove(),life);
+    const pause=()=>clearTimeout(tm), resume=()=>{tm=setTimeout(()=>el.remove(),2000);};
+    el.addEventListener('mouseenter',pause); el.addEventListener('mouseleave',resume); el.addEventListener('focusin',pause); el.addEventListener('focusout',resume); }
+}
+async function runBtn(btn,busyLabel,doneLabel,fn){
+  if(btn.getAttribute('aria-busy')==='true') return;
+  const orig=btn.innerHTML; btn.style.minWidth=btn.offsetWidth+'px'; btn.setAttribute('aria-busy','true'); btn.innerHTML=`<span class="spin"></span>${busyLabel}`;
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,40)));
+  try{ await fn(); btn.removeAttribute('aria-busy'); btn.classList.add('done'); btn.innerHTML=`${CHECK} ${doneLabel}`;
+    setTimeout(()=>{ if(!btn.isConnected)return; btn.classList.remove('done'); btn.innerHTML=orig; btn.style.minWidth=''; },1200); }
+  catch(e){ console.error(e); btn.removeAttribute('aria-busy'); btn.innerHTML=orig; btn.style.minWidth='';
+    toast(`File tidak berhasil dibuat (${esc(e.message||e)}). Data Anda tidak berubah.`,'err',{label:'Coba lagi',fn:()=>btn.click()}); }
+}
+const noteTag=c=>S.notes[c.key]?` <span class="note" title="${esc(S.notes[c.key])}">catatan</span>`:'';
+function roundK(k,v){ if(v==null||isNaN(v))return null; if(KPI[k].type==='rate')return Math.min(1,Math.max(0,Math.round(v*1000)/1000)); const r=KPI[k].round; return r>1?Math.round(v/r)*r:Math.round(v); }
+function setOvr(c,k,v){ const id=c.key+'|'+k; if(v==null||Math.abs(v-(c.st[k].prop??NaN))<1e-9) delete S.ovr[id]; else S.ovr[id]=v; }
+
+/* ============ EDIT TARGET PER CLUB ============ */
+function openEdit(key){
+  const c=M.clubs.find(x=>x.key===key); if(!c)return;
+  const list=S._plist&&S._plist.includes(key)?S._plist:M.clubs.map(x=>x.key), idx=list.indexOf(key);
+  const tm=kM(M.target).slice(0,3), lm=kM(M.last).slice(0,3);
+  const rows=KK.map(k=>{const s=c.st[k],p=pOf(c,k),isR=KPI[k].type==='rate',v=p==null?'':(isR?(p*100).toFixed(1):p);
+    return `<tr><td><b>${KPI[k].label}</b></td><td>${fK(k,s.lastT)}</td><td class="${s.lastMiss?'miss':''}" style="${s.lastMiss?'color:var(--red);font-weight:700':''}">${fP(s.lastAch,0)}</td><td>${fK(k,s.avg)}</td><td>${fK(k,s.best)}</td><td>${fK(k,s.prop)}</td>
+      <td><input type="number" step="${isR?0.1:KPI[k].round}" id="ed_${k}" value="${v}" class="${isO(c,k)?'ovr':''}" data-k="${k}"> ${isR?'%':''}</td>
+      <td><span class="delta" id="edd_${k}"></span></td>
+      <td><span class="q"><button type="button" data-q="auto" data-k="${k}">Otomatis</button><button type="button" data-q="last" data-k="${k}">= ${lm}</button></span></td></tr>`;}).join('');
+  $('edbox').innerHTML=`<div class="mh"><div><h2>Edit target ${kL(M.target)}</h2><div class="muted"><b>${esc(c.club)}</b> · ${esc(c.am)} · club ${idx+1} dari ${list.length}</div></div><button class="btn" data-x>Tutup</button></div>
+   <table class="et"><thead><tr><th>KPI</th><th>Target ${lm}</th><th>Ach ${lm}</th><th>Avg</th><th>Best</th><th>Otomatis</th><th>Target ${tm}</th><th>vs ${lm}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+   <div style="margin-top:12px"><label class="muted" style="font-size:12px;font-weight:650" for="ednote">Catatan (opsional, ikut ter-export)</label><textarea class="nt" id="ednote" placeholder="Mis. target dinaikkan karena ada promo akhir tahun">${esc(S.notes[c.key]||'')}</textarea></div>
+   <div class="edfoot"><button class="btn" id="edPrev" ${idx<=0?'disabled':''}>‹ Sebelumnya</button><span class="sp"></span><span class="muted" id="edMsg" style="font-size:12px"></span>
+     <button class="btn ghost" data-x>Batal</button><button class="btn" id="edSaveNext" ${idx>=list.length-1?'disabled':''}>Simpan &amp; berikutnya ›</button><button class="btn pri" id="edSave">Simpan</button></div>`;
+  const upd=k=>{ const s=c.st[k],inp=$('ed_'+k),raw=inp.value; let v=raw===''?s.prop:parseFloat(raw); if(KPI[k].type==='rate'&&raw!=='')v/=100;
+    const d=dlt(k,v,s.lastT),el=$('edd_'+k); el.className='delta '+dltCls(d); el.textContent=dltTxt(k,d);
+    inp.classList.toggle('ovr',raw!==''&&Math.abs(v-(s.prop??NaN))>1e-9); };
+  KK.forEach(k=>{ upd(k); $('ed_'+k).addEventListener('input',()=>upd(k)); });
+  $('edbox').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k,s=c.st[k],isR=KPI[k].type==='rate',v=b.dataset.q==='auto'?s.prop:s.lastT;
+    $('ed_'+k).value=v==null?'':(isR?(v*100).toFixed(1):v); upd(k); });
+  const commit=()=>{ let changed=0; KK.forEach(k=>{ const raw=$('ed_'+k).value; let v=raw===''?null:parseFloat(raw); if(v!=null&&isNaN(v))v=null; if(v!=null&&KPI[k].type==='rate')v/=100;
+      const before=pOf(c,k); setOvr(c,k,v); if(Math.abs((pOf(c,k)??0)-(before??0))>1e-9)changed++; });
+    const note=$('ednote').value.trim(); if((S.notes[c.key]||'')!==note)changed++; if(note)S.notes[c.key]=note; else delete S.notes[c.key];
+    save(); return changed; };
+  $('edSave').onclick=()=>{ const n=commit(); closeEd(); rerenderKeep(); flashRow(c.key);
+    toast(n?`Target ${kM(M.target)} ${esc(c.club)} disimpan.`:`Tidak ada perubahan untuk ${esc(c.club)}.`); };
+  $('edSaveNext').onclick=()=>{ const n=commit(); rerenderKeep(); openEdit(list[idx+1]); $('edMsg').innerHTML=n?`${CHECK} ${esc(c.club)} disimpan`:''; };
+  $('edPrev').onclick=()=>{ openEdit(list[idx-1]); };
+  $('edlg').classList.add('on'); setTimeout(()=>$('ed_poin')?.focus(),30);
+  $('edbox').onkeydown=e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault(); $('edSave').click();} };
+}
+function closeEd(){ $('edlg').classList.remove('on'); }
+function flashRow(key){ const b=document.querySelector(`#p-${S.page} [data-edit="${CSS.escape(key)}"]`); const tr=b&&b.closest('tr'); if(tr){tr.classList.remove('flashrow'); void tr.offsetWidth; tr.classList.add('flashrow');} }
+
+/* ============ UBAH MASSAL ============ */
+function openBulk(C){
+  $('edbox').innerHTML=`<div class="mh"><div><h2>Ubah massal target ${kL(M.target)}</h2><div class="muted">Berlaku untuk <b>${C.length} club</b> yang sedang tampil di tabel (sesuai pencarian &amp; filter Area Manager).</div></div><button class="btn" data-x>Tutup</button></div>
+  <div class="bk">
+    <div><label class="muted" style="font-size:12px;font-weight:650">KPI</label><br><select id="bkK"><option value="all">Semua KPI</option>${KK.map(k=>`<option value="${k}"${S.propKpi===k?' selected':''}>${KPI[k].label}</option>`).join('')}</select></div>
+    <label class="opt"><input type="radio" name="bk" value="pct" checked> Usulan otomatis dikali <input type="number" id="bkP" value="5" step="1"> % <span class="muted">(mis. 5 = naik 5%, −5 = turun 5%)</span></label>
+    <label class="opt"><input type="radio" name="bk" value="last"> Samakan dengan target ${kM(M.last)}</label>
+    <label class="opt"><input type="radio" name="bk" value="floor"> Minimal sama dengan target ${kM(M.last)} <span class="muted">(yang lebih rendah dinaikkan)</span></label>
+    <label class="opt"><input type="radio" name="bk" value="auto"> Kembalikan ke usulan otomatis</label>
+  </div>
+  <div class="edfoot"><span class="sp"></span><button class="btn ghost" data-x>Batal</button><button class="btn pri" id="bkGo">Terapkan ke ${C.length} club</button></div>`;
+  $('edlg').classList.add('on');
+  $('bkGo').onclick=()=>{ const kk=$('bkK').value==='all'?KK:[$('bkK').value], mode=document.querySelector('input[name=bk]:checked').value, pct=parseFloat($('bkP').value)||0;
+    const prev={...S.ovr}; let n=0;
+    C.forEach(c=>kk.forEach(k=>{ const s=c.st[k],before=pOf(c,k); let v;
+      if(mode==='auto')v=null; else if(mode==='last')v=s.lastT>0?s.lastT:before; else if(mode==='floor')v=s.lastT>0&&(before??0)<s.lastT?s.lastT:before; else v=s.prop==null?before:roundK(k,s.prop*(1+pct/100));
+      setOvr(c,k,v); if(Math.abs((pOf(c,k)??0)-(before??0))>1e-9)n++; }));
+    save(); closeEd(); rerenderKeep();
+    toast(n?`${n} angka target diubah di ${C.length} club.`:'Tidak ada angka yang berubah.','ok',n?{label:'Urungkan',fn:()=>{S.ovr=prev;save();rerenderKeep();}}:null); };
+}
+
+/* ============ PDF ============ */
+function exportPdf(C){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(), lm=kM(M.last).slice(0,3), tm=kM(M.target).slice(0,3), T=S.set;
+  const now=new Date(), tgl=`${now.getDate()} ${MONTHS_ID[now.getMonth()]} ${now.getFullYear()}`;
+  const filt=[S.pam?`Area Manager: ${S.pam}`:'',S.pq?`Pencarian: "${S.pq}"`:''].filter(Boolean).join(' · ');
+  doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(17,26,46); doc.text(`Target Club ${kL(M.target)}`,12,14);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90,100,120);
+  doc.text(`Dasar: actual ${kL(M.keys[0])} - ${kL(M.last)} · ${methodName(T.method)} · kenaikan KPI angka ${T.growth}% · KPI rate +${T.uplift} poin %${T.season?` · musim ${T.season}%`:''}${T.floor?` · minimal ${T.floor}% target ${kM(M.last)}`:''}`,12,19.5);
+  doc.text(`${C.length} club${filt?' · '+filt:''} · Dibuat ${tgl}`,12,23.5);
+  const head=[[{content:'No',rowSpan:2},{content:'Club',rowSpan:2},{content:'Area Manager',rowSpan:2},...KK.map(k=>({content:KPI[k].label,colSpan:2}))],
+              KK.flatMap(()=>[lm,tm])];
+  const body=C.map((c,i)=>[i+1,c.club,c.am,...KK.flatMap(k=>[fK(k,c.st[k].lastT),fK(k,pOf(c,k))])]);
+  const foot=[['','TOTAL','',...KK.flatMap(k=>[fK(k,aggLastT(C,k)),fK(k,aggProp(C,k))])]];
+  const colStyles={0:{cellWidth:7,halign:'center'},1:{cellWidth:44},2:{cellWidth:32}};
+  KK.forEach((k,j)=>{ colStyles[3+j*2]={halign:'right',textColor:[100,110,125]}; colStyles[4+j*2]={halign:'right',fontStyle:'bold',textColor:[7,120,72]}; });
+  doc.autoTable({head,body,foot,showFoot:'lastPage',startY:27,theme:'grid',margin:{left:8,right:8},
+    styles:{fontSize:7.2,cellPadding:1.3,lineColor:[228,231,236],lineWidth:.1,textColor:[30,38,55]},
+    headStyles:{fillColor:[17,26,46],textColor:255,halign:'center',fontStyle:'bold'},
+    footStyles:{fillColor:[238,242,248],textColor:[17,26,46],fontStyle:'bold',halign:'right'},
+    alternateRowStyles:{fillColor:[250,251,253]}, columnStyles:colStyles,
+    didParseCell:d=>{ if(d.section!=='body')return; const col=d.column.index; if(col<3)return; const j=Math.floor((col-3)/2),k=KK[j],c=C[d.row.index];
+      if((col-3)%2===1&&isO(c,k)){ d.cell.styles.fillColor=[255,243,214]; d.cell.styles.textColor=[147,55,13]; }
+      if((col-3)%2===0&&c.st[k].lastMiss){ d.cell.styles.textColor=[200,40,30]; } } });
+  let y=doc.lastAutoTable.finalY+5;
+  doc.setFontSize(7.5); doc.setTextColor(90,100,120);
+  doc.text(`Kolom ${lm} = target ${kM(M.last)} (merah = tidak capai). Kolom ${tm} = target ${kM(M.target)}; latar kuning = diubah manual dari usulan otomatis.`,8,y);
+  // ringkasan per AM
+  doc.addPage(); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(17,26,46); doc.text(`Ringkasan per Area Manager · ${kL(M.target)}`,12,14);
+  const amB=M.ams.map(a=>{const cs=C.filter(c=>c.am===a); if(!cs.length)return null; return [a,cs.length,...KK.flatMap(k=>{const p=aggProp(cs,k),t=aggLastT(cs,k); return [fK(k,t),fK(k,p),dltTxt(k,dlt(k,p,t)).replace(' pp',' pp')];})];}).filter(Boolean);
+  const amCol={0:{cellWidth:38},1:{halign:'center',cellWidth:10}}; KK.forEach((k,j)=>{amCol[2+j*3]={halign:'right'};amCol[3+j*3]={halign:'right',fontStyle:'bold',textColor:[7,120,72]};amCol[4+j*3]={halign:'right'};});
+  doc.autoTable({startY:18,theme:'grid',margin:{left:8,right:8},head:[[{content:'Area Manager',rowSpan:2},{content:'Club',rowSpan:2},...KK.map(k=>({content:KPI[k].short,colSpan:3}))],KK.flatMap(()=>[lm,tm,'Perub.'])],body:amB,
+    styles:{fontSize:7.2,cellPadding:1.4,lineColor:[228,231,236],lineWidth:.1},headStyles:{fillColor:[17,26,46],textColor:255,halign:'center'},columnStyles:amCol,
+    didParseCell:d=>{ if(d.section==='body'&&d.column.index>=2&&(d.column.index-2)%3===2){ const s=String(d.cell.raw); d.cell.styles.textColor=s.startsWith('-')?[200,40,30]:s.startsWith('+')?[7,120,72]:[100,110,125]; } } });
+  // catatan & perubahan manual
+  const notes=C.filter(c=>S.notes[c.key]||KK.some(k=>isO(c,k))).map(c=>[c.club,c.am,KK.filter(k=>isO(c,k)).map(k=>`${KPI[k].short}: ${fK(k,c.st[k].prop)} -> ${fK(k,pOf(c,k))}`).join('\n'),S.notes[c.key]||'']);
+  if(notes.length){ y=doc.lastAutoTable.finalY+10; doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(17,26,46); doc.text('Perubahan manual & catatan',12,y);
+    doc.autoTable({startY:y+4,theme:'grid',margin:{left:8,right:8},head:[['Club','Area Manager','Otomatis -> Ditetapkan','Catatan']],body:notes,
+      styles:{fontSize:7.5,cellPadding:1.6,lineColor:[228,231,236],lineWidth:.1,valign:'top'},headStyles:{fillColor:[17,26,46],textColor:255},columnStyles:{0:{cellWidth:48},1:{cellWidth:38},2:{cellWidth:70}}}); }
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(140,148,160);
+    doc.text(`Target Club ${kL(M.target)} · Halaman ${i} dari ${pages}`,W-8,doc.internal.pageSize.getHeight()-6,{align:'right'});
+    doc.text('Disetujui: ____________________',8,doc.internal.pageSize.getHeight()-6); }
+  doc.save(`Target Club ${kL(M.target)}.pdf`);
+}
+
+/* ============ EVENTS ============ */
+function rerenderKeep(){ const w=document.querySelector(`#p-${S.page} .tw:last-of-type`)||document.querySelector(`#p-${S.page} .tw`); const sx=w?w.scrollLeft:0,sy=w?w.scrollTop:0,y=window.scrollY;
+  render(); window.scrollTo(0,y); const n=document.querySelectorAll(`#p-${S.page} .tw`); const w2=n[n.length-1]; if(w2){w2.scrollLeft=sx;w2.scrollTop=sy;} }
+function init(){
+  if(typeof XLSX==='undefined'||typeof Chart==='undefined'||!window.jspdf){ document.querySelector('.main').insertAdjacentHTML('afterbegin','<div class="alert err">Komponen aplikasi tidak termuat. Muat ulang halaman saat terhubung internet agar tersimpan untuk dipakai offline. Detail: pastikan komputer terhubung ke internet saat membuka file ini.</div>'); return; }
+  load(); if(!S.files.length) S.page='data';
+  const drop=$('drop'),fi=$('fi');
+  drop.onclick=()=>fi.click(); fi.onchange=()=>{readFiles([...fi.files]); fi.value='';};
+  ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',ev=>readFiles([...ev.dataTransfer.files]));
+  
+  $('btnClear').onclick=()=>{ if(confirm('Hapus semua file yang sudah diupload?')){S.files=[];S.ovr={};S.notes={};S.ovrAll={};S.notesAll={};M=null;save();recompute();} };
+  $('fileList').addEventListener('change',e=>{const t=e.target,f=S.files.find(x=>x.id==t.dataset.fid); if(!f)return;
+    if(t.dataset.act==='key')f.key=t.value; if(t.dataset.act==='cov')f.cov=t.value; if(t.dataset.act==='day')f.mtdDay=Math.max(1,parseInt(t.value)||1); sortFiles(); save(); recompute();});
+  $('fileList').addEventListener('click',e=>{const t=e.target.closest('[data-act=del]'); if(!t)return; S.files=S.files.filter(x=>x.id!=t.dataset.fid); save(); recompute();});
+  document.body.addEventListener('click',e=>{
+    const t=e.target;
+    const nav=t.closest('#nav button'); if(nav){S.page=nav.dataset.p; render(); window.scrollTo(0,0); return;}
+    const go=t.closest('[data-go]'); if(go){e.preventDefault(); S.page=go.dataset.go; render(); window.scrollTo(0,0); return;}
+    const ed=t.closest('[data-edit]'); if(ed&&M){openEdit(ed.dataset.edit); return;}
+    const c=t.closest('[data-club]'); if(c&&M){openClub(c.dataset.club); return;}
+    const pam=t.closest('[data-pam]'); if(pam){S.pam=pam.dataset.pam; rerenderKeep(); return;}
+    const am=t.closest('[data-am]'); if(am){S.am=am.dataset.am; S.page='kpi'; render(); window.scrollTo(0,0); return;}
+    const kg=t.closest('[data-kpigo]'); if(kg){S.kpi=kg.dataset.kpigo; S.page='kpi'; S.sort={col:null,dir:1}; render(); window.scrollTo(0,0); return;}
+    const kp=t.closest('[data-kp]'); if(kp){S.kpi=kp.dataset.kp; S.sort={col:null,dir:1}; render(); return;}
+    const hk=t.closest('[data-hk]'); if(hk){S.homeKpi=hk.dataset.hk; rerenderKeep(); return;}
+    const pk=t.closest('[data-pk]'); if(pk){S.propKpi=pk.dataset.pk; rerenderKeep(); return;}
+    const pc=t.closest('[data-pc]'); if(pc){S.pchg=pc.dataset.pc; rerenderKeep(); return;}
+    const so=t.closest('[data-sort]'); if(so){const col=so.dataset.sort; S.sort=S.sort.col===col?{col,dir:-S.sort.dir}:{col,dir:col==='club'?1:-1}; rerenderKeep(); return;}
+  });
+  document.body.addEventListener('input',e=>{ const t=e.target; if(!t.dataset.f||t.type!=='search')return;
+    const f=t.dataset.f; if(f==='q')S.q=t.value; if(f==='pq')S.pq=t.value; const pos=t.selectionStart; rerenderKeep();
+    const n=document.querySelector(`#p-${S.page} [data-f="${f}"]`); if(n){n.focus(); n.setSelectionRange(pos,pos);} });
+  document.body.addEventListener('change',e=>{ const t=e.target;
+    if(t.dataset.f&&t.tagName==='SELECT'){ const f=t.dataset.f; if(f==='am')S.am=t.value; if(f==='status')S.status=t.value; if(f==='pam')S.pam=t.value; rerenderKeep(); return; }
+    if(t.dataset.s){ const k=t.dataset.s; S.set[k]=k==='method'?t.value:(parseFloat(t.value)||0); if(k==='n')S.set.n=parseInt(t.value); save(); const y=window.scrollY; recompute(); window.scrollTo(0,y); return; }
+    if(t.dataset.ovr){ const [ck,k]=t.dataset.ovr.split('|'),id=ck+'|'+k;
+      if(t.value==='')delete S.ovr[id]; else { let v=parseFloat(t.value); if(isNaN(v))return; if(KPI[k].type==='rate')v/=100; const c=M.clubs.find(x=>x.key===ck); if(c&&Math.abs(v-c.st[k].prop)<1e-9)delete S.ovr[id]; else S.ovr[id]=v; }
+      save(); rerenderKeep(); const n=document.querySelector(`#p-${S.page} input[data-ovr="${CSS.escape(t.dataset.ovr)}"]`); if(n){n.classList.add('flash');} }
+  });
+  $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeEd();}});
+  $('edlg').addEventListener('click',e=>{if(e.target.id==='edlg'||e.target.closest('[data-x]'))closeEd();});
+  recompute();
+}
+init();
+/* ============ PWA ============ */
+(function(){
+  if(!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
+  let reloading=false; const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadController||reloading) return;
+    toast('Versi baru aplikasi sudah terpasang.','ok',{label:'Muat ulang',fn:()=>{reloading=true;location.reload();}}); });
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW gagal',e)));
+  let deferred=null; const b=document.getElementById('btnInstall');
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; b.classList.remove('hidden'); });
+  b.addEventListener('click',async()=>{ if(!deferred) return; deferred.prompt(); const r=await deferred.userChoice; deferred=null; b.classList.add('hidden');
+    if(r.outcome==='accepted') toast('Aplikasi Target Club sedang di-install.'); });
+  window.addEventListener('appinstalled',()=>b.classList.add('hidden'));
+  window.addEventListener('offline',()=>toast('Anda sedang offline. Aplikasi tetap bisa dipakai.'));
+})();
+</script>
+</body>
+</html>
