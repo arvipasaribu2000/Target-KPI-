@@ -41,7 +41,7 @@ button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 .app{display:flex;min-height:100vh}
 /* ---------- sidebar ---------- */
-.side{width:248px;flex:none;background:var(--side);color:#c9d2ec;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.side{width:262px;flex:none;background:var(--side);color:#c9d2ec;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
 .brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
 .logo{width:32px;height:32px;border-radius:6px;background:#fff;display:grid;place-items:center;color:#111a2e;font-size:12px;font-weight:800}
 .brand b{color:#fff;font-size:15px;display:block;line-height:1.2}
@@ -52,7 +52,8 @@ a{color:inherit}
 .nav button:hover{background:rgba(255,255,255,.06);color:#fff}
 .nav button.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 #fff}
 .nav .ic{width:20px;display:grid;place-items:center;opacity:.85}
-.nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:999px}
+.nav button>span{white-space:nowrap}
+.nav .cnt{margin-left:auto;white-space:nowrap;padding:1px 6px!important;font-size:10.5px!important;font-size:11px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:999px}
 .nav .cnt.r{background:rgba(249,112,102,.25);color:#ffb4ab}
 .nav button.propnav{color:#8fe0bb}
 
@@ -322,7 +323,7 @@ textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5p
       <button data-p="club"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>Peta Club<span class="cnt r" id="cntMiss"></span></button>
       <button data-p="am"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg></span>Area Manager</button>
       <div class="sec">Target</div>
-      <button data-p="prop" class="propnav"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span><span id="navProp">Proposal Target</span></button>
+      <button data-p="prop" class="propnav"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span><span id="navProp">Proposal Bulan Depan</span><span class="cnt" id="cntProp"></span></button>
       <button data-p="njm" class="propnav"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-3.6 2.8-5.5 5.5-5.5s5 1.9 5.5 5.5M14 15.2c.9-.5 1.9-.7 3-.7 2.4 0 4.1 1.7 4.5 4.5"/></svg></span><span id="navNjm">Target NJM &amp; Tim</span></button>
       <div class="sec">Lainnya</div>
       <button data-p="data"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg></span>Data &amp; Upload<span class="cnt" id="cntFiles"></span></button>
@@ -526,7 +527,7 @@ function render(){
   ({home:rHome,kpi:rKpi,club:rClub,am:rAm,prop:rProp,njm:rNjm,help:rHelp,data:()=>{}})[S.page]();
 }
 function renderSide(){
-  $('navProp').textContent=M?`Proposal ${kM(M.target)}`:'Proposal Target';
+  $('cntProp').textContent=M?kL(M.target,true):''; $('cntProp').title=M?`Target untuk ${kL(M.target)}`:'';
   $('cntFiles').textContent=S.files.length||'';
   const miss=M?M.clubs.filter(c=>c.st.poin.lastMiss).length:0; $('cntMiss').textContent=miss||'';
   $('sideFoot').innerHTML=M?`Periode acuan<br><b>${kL(M.keys[0])} – ${kL(M.last)}</b><br>${M.keys.length} bulan · ${M.clubs.length} club<br>Target untuk <b>${kL(M.target)}</b>`:'Belum ada data';
