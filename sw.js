@@ -1,27 +1,27 @@
 /* Service worker Target Club
    Setiap kali Anda mengubah file aplikasi, NAIKKAN angka VERSION di bawah
    supaya semua pengguna otomatis mendapat versi terbaru. */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.2';
 const CACHE = 'target-club-' + VERSION;
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './libs/xlsx.full.min.js',
-  './libs/chart.umd.min.js',
-  './libs/jspdf.umd.min.js',
-  './libs/jspdf.plugin.autotable.min.js',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './xlsx.full.min.js',
+  './chart.umd.min.js',
+  './jspdf.umd.min.js',
+  './jspdf.plugin.autotable.min.js',
+  './icon-192.png',
+  './icon-512.png',
+  './maskable-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => Promise.allSettled(ASSETS.map(a => cache.add(a)))).then(() => self.skipWaiting())
   );
 });
 
@@ -37,7 +37,8 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  const isCdn = url.hostname === 'cdnjs.cloudflare.com';
+  if (url.origin !== self.location.origin && !isCdn) return;
 
   // Halaman utama: coba ambil versi terbaru dulu, kalau offline pakai cache.
   if (req.mode === 'navigate') {
