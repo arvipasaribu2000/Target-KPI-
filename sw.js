@@ -1,7 +1,7 @@
 /* Service worker Target Club
    Setiap kali Anda mengubah file aplikasi, NAIKKAN angka VERSION di bawah
    supaya semua pengguna otomatis mendapat versi terbaru. */
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 const CACHE = 'target-club-' + VERSION;
 
 const ASSETS = [
