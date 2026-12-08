@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('targetDash.theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Target Club</title>
 <meta name="theme-color" content="#111a2e">
@@ -310,6 +311,104 @@ textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5p
   .spin{animation:pulse 1.6s ease-in-out infinite;border-right-color:currentColor}
   @keyframes pulse{50%{opacity:.35}}
 }
+/* ---- panel operasional ---- */
+.ops{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.op{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.op h4{margin:0 0 10px;font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.w6{grid-column:span 6}.w12{grid-column:span 12}
+@media(max-width:1350px){.w2{grid-column:span 4}.w3,.w4{grid-column:span 6}}
+@media(max-width:800px){.w2{grid-column:span 6}.w3,.w4,.w6{grid-column:span 12}}
+.tile,.ftile{cursor:pointer;transition:border-color var(--t-fast)}
+.tile:hover,.ftile:hover{border-color:var(--accent)}
+.ftile.on{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.tile .t,.ftile .t,.al .t{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tile .v{font-size:27px;font-weight:700;letter-spacing:-.02em;margin:6px 0 8px;line-height:1.1;white-space:nowrap}
+.tile .v small{font-size:12.5px;font-weight:600;letter-spacing:0}
+.ftile .v{font-size:26px;font-weight:700;margin:4px 0 8px}
+.tile .f,.al .f{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:7px;gap:6px}
+.sic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.sic.ok{background:var(--greenBg);color:var(--green)} .sic.bad{background:var(--redBg);color:var(--red)}
+.pbar{height:6px;background:var(--line2);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px}
+.cbx{position:relative;height:230px}
+.stack{display:flex;flex-direction:column;gap:12px;padding:0;background:transparent;border:none}
+.al{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;flex:1;cursor:pointer}
+.al:hover{border-color:var(--accent)}
+.al .n{font-size:30px;font-weight:700;margin:2px 0 8px}
+.more{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none}
+.amlist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;padding-right:4px}
+.amr{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:8px;cursor:pointer}
+.amr:hover{background:var(--line2)}
+.amr .nm{flex:1;min-width:0} .amr .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .amr .nm span{font-size:11.5px;color:var(--muted)}
+.amr .pc2{font-weight:700;font-size:14px}
+.big2{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.big2 small{font-size:17px;color:var(--muted);font-weight:600}
+.rr{margin-top:10px;font-size:12px;color:var(--ink2)} .rr .pbar{margin-top:4px}
+table.ot{width:100%;border-collapse:collapse;font-size:12.5px}
+.ot th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;background:var(--line2)}
+.ot th:first-child{border-radius:6px 0 0 6px}.ot th:last-child{border-radius:0 6px 6px 0}
+.ot td{padding:8px;border-bottom:1px solid var(--line2)} .ot tr{cursor:pointer} .ot tbody tr:hover td{background:var(--line2)}
+.ot .r{text-align:right}
+.stp2{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:5px;border:1px solid currentColor}
+.stp2.ok{color:var(--green);background:var(--greenBg)} .stp2.warn{color:var(--amber);background:var(--amberBg)} .stp2.bad{color:var(--red);background:var(--redBg)} .stp2.crit{color:#ff6b6b;background:rgba(240,68,56,.18)}
+.mini-sel{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--line2);font-size:12px}
+.ring text{font-family:inherit}
+/* kartu club */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;border-top:3px solid var(--line);transition:border-color var(--t-fast)}
+.ccard:hover{border-color:var(--accent)}
+.ccard.t-ok{border-top-color:var(--green)}.ccard.t-warn{border-top-color:var(--amber)}.ccard.t-bad{border-top-color:var(--red)}.ccard.t-crit{border-top-color:#ff4d4f}
+.ccard .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ccard .hd b{display:block;font-size:13.5px;line-height:1.3}.ccard .hd span{font-size:11.5px;color:var(--muted)}
+.ccard .md{display:flex;gap:14px;align-items:center;margin:12px 0 10px}
+.ccard .nums{flex:1;min-width:0}.ccard .lb{font-size:11px;color:var(--muted)}.ccard .a{font-size:20px;font-weight:700;line-height:1.2}
+.ccard .mo{display:flex;gap:4px;align-items:center;margin-top:6px}.ccard .mo i{width:10px;height:10px;border-radius:3px;display:inline-block}.ccard .mo span{font-size:11px;color:var(--muted);margin-left:4px}
+.kbs{display:flex;flex-direction:column;gap:5px}
+.kb{display:grid;grid-template-columns:62px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
+.kb b{text-align:right;font-size:11.5px}
+.ccard .ft{display:flex;justify-content:space-between;margin-top:11px;padding-top:9px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--muted)}
+.ccard .ft b{color:var(--ink)}
+td.gap,th.gap{width:6px;background:transparent!important;border:none!important}
+.themebtn{display:flex;align-items:center;gap:8px}
+/* ---- tema gelap ---- */
+html[data-theme=dark]{color-scheme:dark;
+  --bg:#0a1020; --card:#121a2b; --ink:#e7ecf6; --ink2:#c2cbdf; --muted:#8793ad; --line:#223049; --line2:#18223a;
+  --side:#0d1526; --accent:#4c7dff; --accent2:#6b93ff; --accentSoft:rgba(76,125,255,.14);
+  --red:#f97066; --redBg:rgba(240,68,56,.14); --redLine:rgba(240,68,56,.38); --red2:#f97066;
+  --green:#3ccb8b; --greenBg:rgba(18,183,106,.13); --greenLine:rgba(18,183,106,.38);
+  --amber:#fdb022; --amberBg:rgba(247,144,9,.13); --amberLine:rgba(247,144,9,.38);
+  --violet:#a48afb; --violetBg:rgba(122,90,248,.16)}
+html[data-theme=dark] .side{border-right:1px solid #1a2540}
+html[data-theme=dark] :is(.chip,.btn,.kc,.tw,.amc,.phero,.pc,.mbox,.ebtn,.et .q button){background:var(--card);border-color:var(--line)}
+html[data-theme=dark] :is(.fld select,.fld input,.tb input,.tb select,.files input,.files select,.et input,textarea.nt,.bk input,.bk select,.formula code){background:#0e1526;border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] .btn:hover{background:#1a2540;border-color:#2e3d5c}
+html[data-theme=dark] .btn.ghost{background:transparent;border-color:transparent}
+html[data-theme=dark] .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme=dark] .btn.grn,html[data-theme=dark] .phero .btn.w{background:#12a06f;border-color:#12a06f;color:#fff}
+html[data-theme=dark] .seg{background:#0e1526}
+html[data-theme=dark] .seg button.on{background:#223049;color:#fff;box-shadow:none}
+html[data-theme=dark] .dt thead th,html[data-theme=dark] .dt thead .sk,html[data-theme=dark] .dt tfoot td{background:#162038}
+html[data-theme=dark] .dt th.grp{background:#18284a;color:#a9c1ff}
+html[data-theme=dark] .dt th.grp.st{background:#1c2438;color:var(--ink2)}
+html[data-theme=dark] .dt th.grp.pr{background:rgba(18,183,106,.16);color:var(--green)}
+html[data-theme=dark] .dt th.so:hover{background:#1f2b47}
+html[data-theme=dark] .dt .sk{background:var(--card)}
+html[data-theme=dark] .dt tbody tr:hover td{background:#172038}
+html[data-theme=dark] .dt td.na{color:#5d6b88}
+html[data-theme=dark] .pin input{background:rgba(18,183,106,.1);border-color:rgba(18,183,106,.4);color:var(--green)}
+html[data-theme=dark] :is(.pin input.ovr,.et input.ovr,.note){background:rgba(247,144,9,.14);border-color:rgba(247,144,9,.45);color:#fdb022}
+html[data-theme=dark] :is(.kc .bar,.pillr.n,.guide code){background:#1f2a40}
+html[data-theme=dark] :is(.ins li,.amc .m div,.s4 div,.stp,.formula){background:#162038}
+html[data-theme=dark] .ins li{border-left-color:#33415e}
+html[data-theme=dark] .ins li.bad{border-left-color:var(--red)} html[data-theme=dark] .ins li.good{border-left-color:var(--green)}
+html[data-theme=dark] .drop{background:#0f1729;border-color:#33415e}
+html[data-theme=dark] .drop.over{background:#17233d;border-color:var(--accent)}
+html[data-theme=dark] .alert.warn{color:#fec84b} html[data-theme=dark] .alert.err{color:#fda29b} html[data-theme=dark] .alert.info{color:#c7d7fe;border-color:rgba(76,125,255,.3)}
+html[data-theme=dark] .modal{background:rgba(0,0,0,.62)}
+html[data-theme=dark] .bk label.opt:has(input:checked){background:var(--accentSoft)}
+html[data-theme=dark] .toast{background:#223049}
+html[data-theme=dark] .kc:hover,html[data-theme=dark] .amc:hover,html[data-theme=dark] .pc:hover{border-color:#3a4a6c}
+html[data-theme=dark] tr.flashrow td{animation:none}
 </style>
 </head>
 <body>
@@ -320,7 +419,7 @@ textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5p
       <div class="sec">Analisa</div>
       <button data-p="home"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Beranda</button>
       <button data-p="kpi"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Performa KPI</button>
-      <button data-p="club"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>Peta Club<span class="cnt r" id="cntMiss"></span></button>
+      <button data-p="club"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>Pencapaian Club<span class="cnt r" id="cntMiss"></span></button>
       <button data-p="am"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg></span>Area Manager</button>
       <div class="sec">Target</div>
       <button data-p="prop" class="propnav"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span><span id="navProp">Proposal Bulan Depan</span><span class="cnt" id="cntProp"></span></button>
@@ -329,6 +428,7 @@ textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5p
       <button data-p="data"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg></span>Data &amp; Upload<span class="cnt" id="cntFiles"></span></button>
       <button data-p="help"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.3"/></svg></span>Panduan</button>
     </nav>
+    <button class="installbtn themebtn" id="btnTheme"></button>
     <button class="installbtn hidden" id="btnInstall">Install aplikasi</button>
     <div class="sidefoot" id="sideFoot">Belum ada data</div>
   </aside>
@@ -361,7 +461,7 @@ textarea.nt{width:100%;min-height:60px;border:1px solid #c7d0de;border-radius:5p
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.2.0';
 
 /* ============ util ============ */
 const MONTHS_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -518,7 +618,8 @@ function aggLastT(cs,k){ if(KPI[k].type==='count')return cs.reduce((s,c)=>s+(c.s
 /* ============ render dasar ============ */
 function destroyCharts(prefix){ Object.keys(charts).forEach(id=>{ if(!prefix||id.startsWith(prefix)){charts[id].destroy();delete charts[id];} }); }
 function render(){
-  destroyCharts();
+  destroyCharts(); Chart.defaults.color=isDark()?'#8793ad':'#667085'; Chart.defaults.borderColor=isDark()?'rgba(148,163,184,.12)':'#e4e7ec'; Chart.defaults.font.family='"Segoe UI",system-ui,sans-serif';
+  $('btnTheme').innerHTML=isDark()?'<span>☀</span> Mode terang':'<span>☾</span> Mode gelap';
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.page));
   ['home','kpi','club','am','prop','njm','data','help'].forEach(p=>$('p-'+p).classList.toggle('hidden',p!==S.page));
   renderFiles(); renderSide();
@@ -565,53 +666,104 @@ function insights(){
 }
 function rHome(){
   const C=M.clubs,L=M.last,P=M.keys.length>1?M.keys[M.keys.length-2]:null,k=S.homeKpi;
-  const cards=KK.map(kk=>{ const g=agg(C,kk,L); if(!g)return '';
+  const now=new Date(), hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][now.getDay()];
+  const stamp=`${hari}, ${now.getDate()} ${MONTHS_S[now.getMonth()]} ${now.getFullYear()} | ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  // tiles
+  const tiles=KK.map(kk=>{ const g=agg(C,kk,L); if(!g)return '';
     const gp=P?agg(C,kk,P):null, d=g.ach!=null&&gp&&gp.ach!=null?g.ach-gp.ach:null;
-    const miss=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null&&x.ach<1;}).length, tot=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null;}).length;
-    const cls=g.ach==null?'':g.ach>=1?'good':'bad', w=Math.min(100,(g.ach||0)*100);
-    return `<div class="kc" data-kpigo="${kk}"><div class="top"><div class="nm">${KPI[kk].label}<small>${kL(L)}</small></div></div>
-      <div class="sparkw">${spark(M.keys.map(mk=>agg(C,kk,mk)?.ach??null),84,30)}</div>
-      <div class="big ${cls}">${fP(g.ach)}</div>
-      <div class="meta">Actual <b>${fKb(kk,g.a)}</b> / Target ${fKb(kk,g.t)}</div>
-      <div class="bar"><i style="width:${w}%;background:${g.ach>=1?'linear-gradient(90deg,#32d583,#079455)':'linear-gradient(90deg,#f97066,#d92d20)'}"></i></div>
-      <div class="foot"><span>${d!=null?`<span class="delta ${dltCls(d)}">${d>=0?'▲':'▼'} ${Math.abs(d*100).toFixed(1).replace('.',',')} pt</span> vs ${kM(P).slice(0,3)}`:''}</span><span><span class="pillr r">${miss}</span> / ${tot} club tidak capai</span></div></div>`; }).join('');
-  $('p-home').innerHTML=head('Beranda',`Ringkasan performa ${M.clubs.length} club · ${kL(M.keys[0])} – ${kL(L)}`,`<span class="chip">Data terakhir: ${kL(L)}</span><button class="btn grn" data-go="prop">Lihat Proposal ${kL(M.target)} →</button>`)+
-  `<div class="kcards">${cards}</div>
-   <div class="g3"><div class="card"><h3>Catatan ${kM(L)}</h3><p class="cap">Poin penting dari data ${M.keys.length} bulan terakhir.</p><ul class="ins">${insights().map(i=>`<li class="${i.c}"><span class="e">${i.e}</span><span>${i.t}</span></li>`).join('')}</ul></div>
-     <div class="card"><h3>Status club bulan ${kM(L)}</h3><p class="cap">Jumlah club per kelompok achievement (${KPI[k].short}).</p><div class="chartbox s"><canvas id="chDonut"></canvas></div></div></div>
-   <div class="card" style="margin-top:16px"><div class="tb" style="margin:0 0 6px"><h3 style="margin:0">Tren</h3><span class="sp"></span>${kpiSeg(k,'hk')}</div>
-     <div class="g2" style="margin-top:8px"><div><p class="cap">Target vs Actual semua club per bulan, plus usulan ${kM(M.target)}</p><div class="chartbox"><canvas id="chTrend"></canvas></div></div>
-     <div><p class="cap">Achievement per Area Manager · ${kL(L)} (merah = di bawah 100%)</p><div class="chartbox"><canvas id="chAm"></canvas></div></div></div></div>
-   <div class="g2">${topList(k,true)}${topList(k,false)}</div>`;
-  drawTrend('chTrend',C,k); drawAm('chAm',k); drawDonut('chDonut',k);
+    const miss=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null&&x.ach<1;}).length;
+    const col=achTone(g.ach), w=Math.min(100,(g.ach||0)*100);
+    return `<div class="op w2 tile" data-kpigo="${kk}" title="${KPI[kk].desc}"><div class="t">${KPI[kk].label}<span class="sic ${g.ach>=1?'ok':'bad'}">${g.ach>=1?'✓':'!'}</span></div>
+      <div class="v">${fP(g.ach)} <small style="color:${miss?'var(--red)':'var(--green)'}">${miss?`${miss} merah`:'semua capai'}</small></div>
+      <div class="pbar"><i style="width:${w}%;background:${col}"></i></div>
+      <div class="f"><span>${fKb(kk,g.a)} / ${fKb(kk,g.t)}</span>${d!=null?`<span class="delta ${dltCls(d)}">${d>=0?'▲':'▼'} ${Math.abs(d*100).toFixed(1).replace('.',',')} pt</span>`:''}</div></div>`; }).join('');
+  // alerts
+  const crit=C.filter(c=>{const x=cell(c,'poin',L); return x&&x.ach!=null&&x.ach<.75;});
+  const never=C.filter(c=>c.st.poin.tot>=2&&c.st.poin.hit===0);
+  const down=C.filter(c=>{ const a=c.st.poin.cells; const x=a[a.length-1],y=a[a.length-2]; return x&&y&&x.ach!=null&&y.ach!=null&&x.ach-y.ach<=-.1; });
+  // AM performance
+  const amd=M.ams.map(a=>{const cs=C.filter(c=>c.am===a); return {a,n:cs.length,hit:cs.filter(c=>c.st.poin.lastAch!=null&&!c.st.poin.lastMiss).length,g:agg(cs,'poin',L)};}).filter(o=>o.g&&o.g.ach!=null).sort((x,y)=>y.g.ach-x.g.ach);
+  // kesiapan
+  const readyRow=kk=>{ const tot=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null;}).length, hit=C.filter(c=>{const x=cell(c,kk,L);return x&&x.ach!=null&&x.ach>=1;}).length; return {tot,hit}; };
+  const rp=readyRow('poin');
+  // perhatian
+  const att=C.map(c=>({c,x:cell(c,'poin',L)})).filter(o=>o.x&&o.x.ach!=null).sort((a,b)=>a.x.ach-b.x.ach).slice(0,7);
+  const stPill=a=>a>=1?'<span class="stp2 ok">Aman</span>':a>=.9?'<span class="stp2 warn">Hampir</span>':a>=.75?'<span class="stp2 bad">Kurang</span>':'<span class="stp2 crit">Kritis</span>';
+  const kSel=`<select class="mini-sel" data-f="hk">${KK.map(x=>`<option value="${x}"${x===k?' selected':''}>${KPI[x].short}</option>`).join('')}</select>`;
+  $('p-home').innerHTML=`<div class="ph"><div><h1>Beranda <span class="muted" style="font-weight:400;font-size:16px">| Dashboard Operasional</span></h1><p>${C.length} club · data ${kL(M.keys[0])} – ${kL(L)}</p></div><div class="row"><span class="chip">${stamp}</span><button class="btn grn" data-go="prop">Proposal ${kL(M.target)} →</button></div></div>
+  <div class="ops">${tiles}</div>
+  <div class="ops">
+    <div class="op w4"><h4>Tren ${KPI[k].label}<span class="sp"></span>${kSel}</h4><div class="cbx"><canvas id="chTrend"></canvas></div></div>
+    <div class="op w3"><h4>Actual per Area Manager<span class="sp"></span><span class="muted" style="font-weight:500;font-size:12px">${kL(L,true)}</span></h4><div class="cbx"><canvas id="chAm"></canvas></div></div>
+    <div class="op w3"><h4>Status Club · ${KPI[k].short}</h4><div class="cbx"><canvas id="chDonut"></canvas></div></div>
+    <div class="op w2 stack">
+      <div class="al" data-go="club" data-flt="crit"><div class="t">Club kritis (&lt;75%)</div><div class="n" style="color:var(--red)">${crit.length}</div><div class="pbar"><i style="width:${C.length?crit.length/C.length*100:0}%;background:var(--red)"></i></div><div class="f">dari ${C.length} club · Poin ${kM(L).slice(0,3)}</div></div>
+      <div class="al" data-go="club" data-flt="never"><div class="t">Tidak pernah capai</div><div class="n" style="color:var(--amber)">${never.length}</div><div class="pbar"><i style="width:${C.length?never.length/C.length*100:0}%;background:var(--amber)"></i></div><div class="f">${M.keys.length} bulan berturut · ${down.length} club turun &gt;10 pt</div></div>
+    </div>
+  </div>
+  <div class="ops">
+    <div class="op w3"><h4>Performa Area Manager<span class="sp"></span><a href="#" class="more" data-go="am">Detail</a></h4>
+      <div class="amlist">${amd.map(o=>`<div class="amr" data-am="${esc(o.a)}">${ring(o.g.ach,42,5)}<div class="nm"><b>${esc(o.a)}</b><span>${o.hit}/${o.n} club capai · ${fBig(o.g.a)}</span></div><div class="pc2" style="color:${achTone(o.g.ach)}">${fP(o.g.ach,1)}</div></div>`).join('')}</div></div>
+    <div class="op w3"><h4>NJM: Actual vs Target<span class="sp"></span><span class="muted" style="font-weight:500;font-size:12px">+ target ${kM(M.target).slice(0,3)}</span></h4><div class="cbx"><canvas id="chNjm"></canvas></div></div>
+    <div class="op w2"><h4>Club capai target</h4>
+      <div class="big2">${rp.hit}<small>/${rp.tot}</small></div><div class="muted" style="font-size:12px;margin-top:-2px">club capai target Poin ${kM(L)}</div>
+      ${['poin','njm','ren','clo','pt'].map(kk=>{const r=readyRow(kk),pc=r.tot?r.hit/r.tot:0; return `<div class="rr"><div class="row" style="justify-content:space-between;gap:4px"><span>${KPI[kk].short}</span><b>${r.hit}/${r.tot}</b></div><div class="pbar"><i style="width:${pc*100}%;background:${pc>=.5?'var(--green)':pc>=.3?'var(--amber)':'var(--red)'}"></i></div></div>`;}).join('')}</div>
+    <div class="op w4"><h4>Club perlu perhatian<span class="sp"></span><a href="#" class="more" data-go="club">Lihat semua</a></h4>
+      <table class="ot"><thead><tr><th>Club</th><th>AM</th><th class="r">Actual</th><th class="r">Ach</th><th>Status</th></tr></thead><tbody>${att.map(o=>`<tr data-club="${esc(o.c.key)}"><td><span class="club">${esc(o.c.club.replace(/^FTL\s*-\s*/,''))}</span></td><td class="muted">${esc(o.c.am.split(' ')[0])}</td><td class="r">${fBig(o.x.a)}</td><td class="r" style="color:${achTone(o.x.ach)};font-weight:700">${fP(o.x.ach,0)}</td><td>${stPill(o.x.ach)}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="ops">
+    <div class="op w6"><h4>Catatan ${kM(L)}</h4><ul class="ins">${insights().map(i=>`<li class="${i.c}"><span>${i.t}</span></li>`).join('')}</ul></div>
+    <div class="op w6"><h4>Achievement tertinggi · ${KPI[k].short} ${kM(L).slice(0,3)}</h4>${topRows(k)}</div>
+  </div>`;
+  drawTrend('chTrend',C,k); drawAm('chAm',k); drawDonut('chDonut',k); drawNjm('chNjm');
 }
-function topList(k,worst){
-  const L=M.last, w=M.clubs.map(c=>({c,x:cell(c,k,L)})).filter(o=>o.x&&o.x.ach!=null).sort((a,b)=>worst?a.x.ach-b.x.ach:b.x.ach-a.x.ach).slice(0,8);
-  return `<div class="card"><h3 style="color:${worst?'var(--red)':'var(--green)'}">${worst?'Achievement terendah':'Achievement tertinggi'}</h3><p class="cap">${KPI[k].label} · ${kL(L)}</p>
-  <table class="dt" style="width:100%"><thead><tr><th style="text-align:left">Club</th><th>Actual</th><th>Target</th><th>Ach</th><th>Tren</th></tr></thead><tbody>${w.map(o=>`<tr><td>${clubCell(o.c)}</td><td class="n">${fK(k,o.x.a)}</td><td class="n">${fK(k,o.x.t)}</td><td class="n ${o.x.ach<1?'miss':'hit'}">${fP(o.x.ach,0)}</td><td class="c">${spark(o.c.st[k].cells.map(x=>x&&x.active?x.val:null),60,20)}</td></tr>`).join('')}</tbody></table></div>`;
-}
+function topRows(k){ const L=M.last, w=M.clubs.map(c=>({c,x:cell(c,k,L)})).filter(o=>o.x&&o.x.ach!=null).sort((a,b)=>b.x.ach-a.x.ach).slice(0,7);
+  return `<table class="ot"><thead><tr><th>Club</th><th class="r">Actual</th><th class="r">Target</th><th class="r">Ach</th><th class="r">Tren</th></tr></thead><tbody>${w.map(o=>`<tr data-club="${esc(o.c.key)}"><td><span class="club">${esc(o.c.club)}</span><div class="amn">${esc(o.c.am)}</div></td><td class="r">${fK(k,o.x.a)}</td><td class="r">${fK(k,o.x.t)}</td><td class="r" style="color:${achTone(o.x.ach)};font-weight:700">${fP(o.x.ach,0)}</td><td class="r">${spark(o.c.st[k].cells.map(x=>x&&x.active?x.val:null),60,20)}</td></tr>`).join('')}</tbody></table>`; }
+const isDark=()=>document.documentElement.dataset.theme!=='light';
+const GC=()=>isDark()?'rgba(148,163,184,.12)':'#f0f2f6';
+const INK=()=>isDark()?'#e7ecf6':'#101828';
+const CARD=()=>isDark()?'#131c2e':'#ffffff';
+const achTone=a=>a==null?'var(--muted)':a>=1?'var(--green)':a>=.9?'var(--amber)':'var(--red)';
+const achHex=a=>a==null?'#64748b':a>=1?(isDark()?'#3ccb8b':'#079455'):a>=.9?(isDark()?'#fdb022':'#dc6803'):(isDark()?'#f97066':'#d92d20');
+function ring(a,size=56,sw=6,label){ const r=(size-sw)/2, C=2*Math.PI*r, v=Math.max(0,Math.min(1,a||0)), col=achHex(a);
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${isDark()?'#223049':'#e9edf3'}" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="${size*.24}" font-weight="700" fill="${col}">${label??(a==null?'–':Math.round(a*100)+'%')}</text></svg>`; }
 function drawTrend(id,C,k){
-  const ser=M.keys.map(mk=>agg(C,k,mk)), isR=KPI[k].type==='rate', tp=aggProp(C,k);
-  charts[id]=new Chart($(id),{type:'bar',data:{labels:[...M.keys.map(x=>kL(x,true)),kL(M.target,true)+' (usulan)'],datasets:[
-    {label:'Target',data:[...ser.map(s=>s?.t??null),tp],backgroundColor:[...M.keys.map(()=>'#d3d9e4'),'#8fd3b0'],borderRadius:6,order:2},
-    {label:'Actual',data:[...ser.map(s=>s?.a??null),null],backgroundColor:ser.map(s=>s&&s.ach!=null&&s.ach<1?'#f97066':'#12a06f'),borderRadius:6,order:2},
-    {label:'Achievement %',type:'line',yAxisID:'y2',data:[...ser.map(s=>s?.ach!=null?s.ach*100:null),null],borderColor:'#111a2e',backgroundColor:'#111a2e',tension:.35,pointRadius:4,order:1}]},
-    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},
-      tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.dataset.yAxisID==='y2'?(x.raw==null?'–':x.raw.toFixed(1)+'%'):fK(k,x.raw))}}},
-      scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}},y2:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}}}}});
+  const ser=M.keys.map(mk=>agg(C,k,mk)), isR=KPI[k].type==='rate', tp=aggProp(C,k), el=$(id), ctx=el.getContext('2d');
+  const gr=ctx.createLinearGradient(0,0,0,220); gr.addColorStop(0,'rgba(76,125,255,.45)'); gr.addColorStop(1,'rgba(76,125,255,0)');
+  charts[id]=new Chart(el,{type:'line',data:{labels:[...M.keys.map(x=>kL(x,true)),kL(M.target,true)],datasets:[
+    {label:'Actual',data:[...ser.map(s=>s?.a??null),null],borderColor:'#4c7dff',backgroundColor:gr,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:ser.map(s=>achHex(s?.ach)),pointBorderColor:CARD(),pointBorderWidth:2},
+    {label:'Target',data:[...ser.map(s=>s?.t??null),tp],borderColor:isDark()?'#8793ad':'#98a2b3',borderDash:[5,4],pointRadius:[...ser.map(()=>2),6],pointBackgroundColor:[...ser.map(()=>'#8793ad'),'#3ccb8b'],tension:.3,fill:false}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},
+      tooltip:{callbacks:{label:x=>x.dataset.label+': '+fK(k,x.raw),afterBody:its=>{const i=its[0].dataIndex; const s=ser[i]; return s&&s.ach!=null?'Achievement: '+fP(s.ach):(i===ser.length?'Usulan target':'');}}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:!isR?false:true,grid:{color:GC()},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}}}}});
 }
 function drawAm(id,k){
   const amd=M.ams.map(a=>({a,g:agg(M.clubs.filter(c=>c.am===a),k,M.last)})).filter(o=>o.g&&o.g.ach!=null).sort((x,y)=>y.g.ach-x.g.ach);
-  charts[id]=new Chart($(id),{type:'bar',data:{labels:amd.map(o=>o.a),datasets:[{label:'Achievement',data:amd.map(o=>o.g.ach*100),backgroundColor:amd.map(o=>o.g.ach<1?'#f97066':'#12a06f'),borderRadius:6}]},
-    options:{indexAxis:'y',maintainAspectRatio:false,onClick:(e,el)=>{ if(el.length){S.am=amd[el[0].index].a;S.page='kpi';render();} },
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.raw.toFixed(1)+'%'}}},scales:{x:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+  const isR=KPI[k].type==='rate', pal=['#4c7dff','#3ccb8b','#fdb022','#a48afb','#22ccee','#f97066','#ee46bc','#66c61c','#2e90fa','#f38744'];
+  charts[id]=new Chart($(id),{type:'bar',data:{labels:amd.map(o=>o.a.split(' ')[0]),datasets:[
+      {label:'Actual',data:amd.map(o=>o.g.a),backgroundColor:amd.map((o,i)=>pal[i%pal.length]),borderRadius:5,maxBarThickness:34},
+      {label:'Target',type:'line',data:amd.map(o=>o.g.t),showLine:false,pointStyle:'line',pointRadius:12,pointBorderWidth:2,borderColor:INK(),backgroundColor:INK()}]},
+    options:{maintainAspectRatio:false,onClick:(e,el)=>{ if(el.length){S.am=amd[el[0].index].a;S.page='kpi';render();} },
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>amd[it[0].dataIndex].a,label:x=>x.dataset.label+': '+fK(k,x.raw),afterBody:it=>'Achievement: '+fP(amd[it[0].dataIndex].g.ach)}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:GC()},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}}}}});
 }
 function drawDonut(id,k){
   const b=[0,0,0,0]; M.clubs.forEach(c=>{const x=cell(c,k,M.last); if(!x||x.ach==null)return; const a=x.ach; b[a>=1?0:a>=.9?1:a>=.75?2:3]++;});
-  charts[id]=new Chart($(id),{type:'doughnut',data:{labels:['Capai (≥100%)','Hampir (90–99%)','Kurang (75–89%)','Jauh (<75%)'],datasets:[{data:b,backgroundColor:['#12a06f','#fda29b','#f97066','#b42318'],borderWidth:2,borderColor:'#fff'}]},
-    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>`${x.label}: ${x.raw} club`}}}},
-    plugins:[{id:'c',afterDraw(ch){const {ctx,chartArea:a}=ch; const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2; ctx.save(); ctx.textAlign='center'; ctx.fillStyle='#101828'; ctx.font='700 22px system-ui'; ctx.fillText(b[0],cx,cy+2); ctx.font='500 11px system-ui'; ctx.fillStyle='#667085'; ctx.fillText('club capai',cx,cy+18); ctx.restore();}}]});
+  const tot=b.reduce((a,x)=>a+x,0);
+  charts[id]=new Chart($(id),{type:'doughnut',data:{labels:['Capai','Hampir 90–99%','Kurang 75–89%','Kritis <75%'],datasets:[{data:b,backgroundColor:['#3ccb8b','#fdb022','#f97066','#b42318'],borderWidth:3,borderColor:CARD(),hoverOffset:4}]},
+    options:{maintainAspectRatio:false,cutout:'64%',onClick:(e,el)=>{ if(el.length){ S.cflt=['ok','warn','bad','crit'][el[0].index]; S.page='club'; render(); } },
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:x=>`${x.label}: ${x.raw} club (${tot?Math.round(x.raw/tot*100):0}%)`}}}},
+    plugins:[{id:'c',afterDraw(ch){const {ctx,chartArea:a}=ch; const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2; ctx.save(); ctx.textAlign='center'; ctx.fillStyle=INK(); ctx.font='700 22px system-ui'; ctx.fillText(tot?Math.round(b[0]/tot*100)+'%':'–',cx,cy+2); ctx.font='500 11px system-ui'; ctx.fillStyle='#8793ad'; ctx.fillText(`${b[0]} club capai`,cx,cy+18); ctx.restore();}}]});
 }
+function drawNjm(id){
+  const ser=M.keys.map(mk=>agg(M.clubs,'njm',mk)), tp=aggProp(M.clubs,'njm');
+  charts[id]=new Chart($(id),{type:'line',data:{labels:[...M.keys.map(x=>kL(x,true)),kL(M.target,true)],datasets:[
+    {label:'Actual NJM',data:[...ser.map(s=>s?.a??null),null],borderColor:'#3ccb8b',backgroundColor:'rgba(60,203,139,.15)',fill:true,tension:.4,pointRadius:3},
+    {label:'Target NJM',data:[...ser.map(s=>s?.t??null),tp],borderColor:'#fdb022',tension:.4,pointRadius:[...ser.map(()=>3),6],borderDash:[0],fill:false}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:x=>x.dataset.label+': '+fN(x.raw)}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:GC()},ticks:{callback:v=>fBig(v)}}}}});
+}
+
 
 /* ============ PERFORMA KPI ============ */
 function filt(k,o){ o=o||{q:S.q,am:S.am,status:S.status}; let C=M.clubs;
@@ -658,20 +810,46 @@ function rKpi(){
    <p class="cap" style="margin:10px 2px 0">${isR?`Avg rate = total ${def.numL} ÷ total ${def.denL} selama periode (lebih adil daripada rata-rata persen). `:''}Hover angka actual rate untuk melihat pembilang/penyebut. Klik nama club untuk detail lengkap. Klik judul kolom untuk mengurutkan.</p></div>`;
 }
 
-/* ============ PETA CLUB (heatmap) ============ */
+/* ============ PENCAPAIAN CLUB ============ */
+const tierOf=a=>a==null?'na':a>=1?'ok':a>=.9?'warn':a>=.75?'bad':'crit';
+const TIER={ok:['Capai','var(--green)'],warn:['Hampir','var(--amber)'],bad:['Kurang','var(--red)'],crit:['Kritis','#ff4d4f'],na:['–','var(--muted)']};
 function rClub(){
-  const C=filt('poin',{q:S.q,am:S.am,status:'all'}), L=M.last;
-  const body=C.map((c,i)=>{
-    const pm=c.st.poin.cells.map(x=>{const a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}">${a==null?'–':fP(a,0)}</td>`;}).join('');
-    const lk=KK.filter(k=>k!=='poin').map(k=>{const x=cell(c,k,L),a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}" title="${KPI[k].label}: actual ${x?fK(k,x.a):'–'} / target ${x?fK(k,x.t):'–'}">${a==null?'–':fP(a,0)}</td>`;}).join('');
-    const nMiss=KK.filter(k=>{const x=cell(c,k,L);return x&&x.ach!=null&&x.ach<1;}).length;
-    return `<tr><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c)}</td>${pm}<td style="width:6px;background:#fff;border:none"></td>${lk}<td class="c"><span class="pillr ${nMiss>=4?'r':nMiss>=2?'a':'g'}">${nMiss} / ${KK.length}</span></td></tr>`;}).join('');
-  $('p-club').innerHTML=head('Peta Club','Achievement semua club dalam satu tabel warna.','')+
-  `<div class="card"><div class="tb">${filterBar('',{q:S.q,am:S.am},false)}<span class="muted">${C.length} club</span><span class="sp"></span>
-   <div class="legend"><span><i class="sw" style="background:#039855"></i>≥110%</span><span><i class="sw" style="background:#32d583"></i>100–109%</span><span><i class="sw" style="background:#fda29b"></i>90–99%</span><span><i class="sw" style="background:#f97066"></i>75–89%</span><span><i class="sw" style="background:#d92d20"></i>&lt;75%</span></div></div>
-   <div class="tw"><table class="dt hm"><thead><tr><th class="sk c0" rowspan="2">No</th><th class="sk c1" rowspan="2">Club / Area Manager</th><th class="grp" colspan="${M.keys.length}">Achievement Poin per bulan</th><th rowspan="2" style="background:#fff;border:none"></th><th class="grp st" colspan="${KK.length-1}">Achievement KPI lain · ${kL(L)}</th><th rowspan="2">KPI tidak<br>capai ${kM(L).slice(0,3)}</th></tr>
-   <tr>${M.keys.map(mk=>`<th>${kL(mk,true)}</th>`).join('')}${KK.filter(k=>k!=='poin').map(k=>`<th>${KPI[k].short}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+  const L=M.last, view=S.cview||'card', fl=S.cflt||'all', so=S.csort||'low';
+  let C=filt('poin',{q:S.q,am:S.am,status:'all'});
+  const cnt={ok:0,warn:0,bad:0,crit:0}; C.forEach(c=>{const t=tierOf(c.st.poin.lastAch); if(cnt[t]!=null)cnt[t]++;});
+  const never=C.filter(c=>c.st.poin.tot>=2&&c.st.poin.hit===0).length;
+  const nAll=C.length;
+  if(fl==='never') C=C.filter(c=>c.st.poin.tot>=2&&c.st.poin.hit===0); else if(fl!=='all') C=C.filter(c=>tierOf(c.st.poin.lastAch)===fl);
+  const av=c=>c.st.poin.lastAch??-1;
+  C=[...C].sort((a,b)=>so==='low'?av(a)-av(b):so==='high'?av(b)-av(a):a.club.localeCompare(b.club));
+  const tile=(key,lbl,n,col)=>`<div class="op w2 ftile ${fl===key?'on':''}" data-cflt="${key}"><div class="t">${lbl}</div><div class="v" style="color:${col}">${n}</div><div class="pbar"><i style="width:${M.clubs.length?n/M.clubs.length*100:0}%;background:${col}"></i></div></div>`;
+  const tiles=`<div class="ops">${tile('all','Semua club',nAll,'var(--accent)')}${tile('ok','Capai ≥100%',cnt.ok,'var(--green)')}${tile('warn','Hampir 90–99%',cnt.warn,'var(--amber)')}${tile('bad','Kurang 75–89%',cnt.bad,'var(--red)')}${tile('crit','Kritis <75%',cnt.crit,'#ff4d4f')}${tile('never','Tidak pernah capai',never,'var(--violet)')}</div>`;
+  const bar=`<div class="tb">${filterBar('',{q:S.q,am:S.am},false)}
+    <select data-f="csort"><option value="low"${so==='low'?' selected':''}>Urut: achievement terendah</option><option value="high"${so==='high'?' selected':''}>Urut: achievement tertinggi</option><option value="name"${so==='name'?' selected':''}>Urut: nama club</option></select>
+    <span class="muted">${C.length} club</span><span class="sp"></span>
+    <div class="seg"><button class="${view==='card'?'on':''}" data-cview="card">Kartu</button><button class="${view==='table'?'on':''}" data-cview="table">Tabel warna</button></div></div>`;
+  let body;
+  if(view==='card'){
+    body=`<div class="cgrid">${C.map(c=>{ const s=c.st.poin, x=cell(c,'poin',L), t=tierOf(s.lastAch), [tl,tc]=TIER[t];
+      const kb=['njm','ren','clo','pt','corp'].map(k=>{const y=cell(c,k,L),a=y?y.ach:null; return `<div class="kb" title="${KPI[k].label}: ${y?fK(k,y.a):'–'} / ${y?fK(k,y.t):'–'}"><span>${KPI[k].short}</span><div class="pbar"><i style="width:${Math.min(100,(a||0)*100)}%;background:${achTone(a)}"></i></div><b style="color:${achTone(a)}">${a==null?'–':Math.round(a*100)+'%'}</b></div>`;}).join('');
+      return `<div class="ccard t-${t}" data-club="${esc(c.key)}"><div class="hd"><div><b>${esc(c.club)}</b><span>${esc(c.am)}</span></div><span class="stp2 ${t==='ok'?'ok':t==='warn'?'warn':t==='na'?'':'crit'}">${tl}</span></div>
+        <div class="md">${ring(s.lastAch,74,7)}<div class="nums"><div class="lb">Poin ${kM(L)}</div><div class="a">${fN(x?x.a:null)}</div><div class="lb">target ${fN(x?x.t:null)}</div>
+          <div class="mo">${s.cells.map((y,i)=>`<i title="${kL(M.keys[i],true)}: ${y&&y.ach!=null?fP(y.ach,0):'–'}" style="background:${achCol(y?y.ach:null)}"></i>`).join('')}<span>${s.hit}/${s.tot} bln capai</span></div></div></div>
+        <div class="kbs">${kb}</div>
+        <div class="ft"><span>Target ${kM(M.target).slice(0,3)}</span><b>${fN(pOf(c,'poin'))} poin · ${fN(pOf(c,'njm'))} NJM</b></div></div>`; }).join('')||'<div class="empty">Tidak ada club sesuai filter.</div>'}</div>`;
+  } else {
+    const rows=C.map((c,i)=>{
+      const pm=c.st.poin.cells.map(x=>{const a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}">${a==null?'–':fP(a,0)}</td>`;}).join('');
+      const lk=KK.filter(k=>k!=='poin').map(k=>{const x=cell(c,k,L),a=x?x.ach:null; return `<td class="h" style="background:${achCol(a)};color:${achTxt(a)}" title="${KPI[k].label}: actual ${x?fK(k,x.a):'–'} / target ${x?fK(k,x.t):'–'}">${a==null?'–':fP(a,0)}</td>`;}).join('');
+      const nMiss=KK.filter(k=>{const x=cell(c,k,L);return x&&x.ach!=null&&x.ach<1;}).length;
+      return `<tr><td class="sk c0 c">${i+1}</td><td class="sk c1">${clubCell(c)}</td>${pm}<td class="gap"></td>${lk}<td class="c"><span class="pillr ${nMiss>=4?'r':nMiss>=2?'a':'g'}">${nMiss} / ${KK.length}</span></td></tr>`;}).join('');
+    body=`<div class="tb"><div class="legend"><span><i class="sw" style="background:#039855"></i>≥110%</span><span><i class="sw" style="background:#32d583"></i>100–109%</span><span><i class="sw" style="background:#fda29b"></i>90–99%</span><span><i class="sw" style="background:#f97066"></i>75–89%</span><span><i class="sw" style="background:#d92d20"></i>&lt;75%</span></div></div>
+     <div class="tw"><table class="dt hm"><thead><tr><th class="sk c0" rowspan="2">No</th><th class="sk c1" rowspan="2">Club / Area Manager</th><th class="grp" colspan="${M.keys.length}">Achievement Poin per bulan</th><th rowspan="2" class="gap"></th><th class="grp st" colspan="${KK.length-1}">Achievement KPI lain · ${kL(L)}</th><th rowspan="2">KPI tidak<br>capai ${kM(L).slice(0,3)}</th></tr>
+     <tr>${M.keys.map(mk=>`<th>${kL(mk,true)}</th>`).join('')}${KK.filter(k=>k!=='poin').map(k=>`<th>${KPI[k].short}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  $('p-club').innerHTML=head('Pencapaian Club',`Achievement tiap club bulan ${kL(L)}. Klik kartu untuk detail semua KPI.`,'')+tiles+`<div class="card">${bar}${body}</div>`;
 }
+
 
 /* ============ AREA MANAGER ============ */
 function rAm(){
@@ -831,7 +1009,7 @@ function openClub(key){
     charts['m_'+k]=new Chart($('mc_'+k),{type:'line',data:{labels:[...lk.map(x=>kL(x,true)),kL(M.target,true)],datasets:[
       {label:'Target',data:[...s.cells.map(x=>x?x.t:null),pOf(c,k)],borderColor:'#98a2b3',borderDash:[5,4],pointRadius:[...s.cells.map(()=>2),6],pointBackgroundColor:[...s.cells.map(()=>'#98a2b3'),'#12a06f'],pointBorderColor:'#fff',tension:.25},
       {label:'Actual',data:[...s.cells.map(x=>x&&x.active?x.a:null),null],borderColor:'#1f4fbf',backgroundColor:'rgba(31,79,191,.07)',fill:true,pointBackgroundColor:s.cells.map(x=>x&&x.ach!=null&&x.ach<1?'#d92d20':'#12a06f'),pointRadius:5,pointBorderColor:'#fff',tension:.25}]},
-      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+fK(k,x.raw)}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f0f2f6'},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}}}}});});
+      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+fK(k,x.raw)}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:GC()},ticks:{callback:v=>isR?(v*100).toFixed(0)+'%':fBig(v)}}}}});});
 }
 function closeM(){ $('modal').classList.remove('on'); destroyCharts('m_'); }
 
@@ -1260,7 +1438,7 @@ function init(){
   document.body.addEventListener('click',e=>{
     const t=e.target;
     const nav=t.closest('#nav button'); if(nav){S.page=nav.dataset.p; render(); window.scrollTo(0,0); return;}
-    const go=t.closest('[data-go]'); if(go){e.preventDefault(); S.page=go.dataset.go; render(); window.scrollTo(0,0); return;}
+    const go=t.closest('[data-go]'); if(go){e.preventDefault(); if(go.dataset.flt)S.cflt=go.dataset.flt; S.page=go.dataset.go; render(); window.scrollTo(0,0); return;}
     const ed=t.closest('[data-edit]'); if(ed&&M){openEdit(ed.dataset.edit); return;}
     const c=t.closest('[data-club]'); if(c&&M){openClub(c.dataset.club); return;}
     const pam=t.closest('[data-pam]'); if(pam){S.pam=pam.dataset.pam; rerenderKeep(); return;}
@@ -1268,6 +1446,9 @@ function init(){
     const kg=t.closest('[data-kpigo]'); if(kg){S.kpi=kg.dataset.kpigo; S.page='kpi'; S.sort={col:null,dir:1}; render(); window.scrollTo(0,0); return;}
     const kp=t.closest('[data-kp]'); if(kp){S.kpi=kp.dataset.kp; S.sort={col:null,dir:1}; render(); return;}
     const hk=t.closest('[data-hk]'); if(hk){S.homeKpi=hk.dataset.hk; rerenderKeep(); return;}
+    const cf=t.closest('[data-cflt]'); if(cf){S.cflt=cf.dataset.cflt; rerenderKeep(); return;}
+    const cv=t.closest('[data-cview]'); if(cv){S.cview=cv.dataset.cview; rerenderKeep(); return;}
+    if(t.closest('#btnTheme')){ const d=isDark()?'light':'dark'; document.documentElement.dataset.theme=d; try{localStorage.setItem('targetDash.theme',d);}catch(e){} const mt=document.querySelector('meta[name=theme-color]'); if(mt)mt.content=d==='dark'?'#0a1020':'#111a2e'; rerenderKeep(); return; }
     const nv=t.closest('[data-nv]'); if(nv){S.njmView=nv.dataset.nv; render(); return;}
     const tmb=t.closest('[data-team]'); if(tmb){S.njmClub=tmb.dataset.team; S.njmView='team'; render(); window.scrollTo(0,0); return;}
     const sdel=t.closest('[data-sdel]'); if(sdel){ const f=S.staffFiles.find(x=>x.id==sdel.dataset.sdel); S.staffFiles=S.staffFiles.filter(x=>x!==f); save(); rerenderKeep(); if(f) toast(`File ${esc(f.name)} dihapus.`,'ok',{label:'Urungkan',fn:()=>{S.staffFiles.push(f);save();rerenderKeep();}}); return; }
@@ -1279,7 +1460,7 @@ function init(){
     const f=t.dataset.f; if(f==='q')S.q=t.value; if(f==='pq')S.pq=t.value; if(f==='nq')S.nq=t.value; const pos=t.selectionStart; rerenderKeep();
     const n=document.querySelector(`#p-${S.page} [data-f="${f}"]`); if(n){n.focus(); n.setSelectionRange(pos,pos);} });
   document.body.addEventListener('change',e=>{ const t=e.target;
-    if(t.dataset.f&&t.tagName==='SELECT'){ const f=t.dataset.f; if(f==='am')S.am=t.value; if(f==='status')S.status=t.value; if(f==='pam')S.pam=t.value; if(f==='nam')S.nam=t.value; rerenderKeep(); return; }
+    if(t.dataset.f&&t.tagName==='SELECT'){ const f=t.dataset.f; if(f==='am')S.am=t.value; if(f==='status')S.status=t.value; if(f==='pam')S.pam=t.value; if(f==='nam')S.nam=t.value; if(f==='csort')S.csort=t.value; if(f==='hk')S.homeKpi=t.value; rerenderKeep(); return; }
     if(t.dataset.s){ const k=t.dataset.s; S.set[k]=['method','njmMethod','split','mcMode'].includes(k)?t.value:(parseFloat(t.value)||0); if(k==='n'||k==='njmN')S.set[k]=parseInt(t.value); save(); const y=window.scrollY; recompute(); window.scrollTo(0,y); return; }
     if(t.dataset.sinc){ S.staffIncl[t.dataset.sinc]=t.checked; save(); rerenderKeep(); return; }
     if(t.dataset.sovr){ const i=t.dataset.sovr.lastIndexOf('|'), pid=t.dataset.sovr.slice(0,i), f=t.dataset.sovr.slice(i+1); const v=t.value===''?null:parseFloat(t.value);
